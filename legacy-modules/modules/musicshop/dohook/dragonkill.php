@@ -1,0 +1,61 @@
+<?php
+	$allprefs=unserialize(legacy_get_module_pref('allprefs'));
+	$allprefs['amleine']=0;
+	$allprefs['bellstory']=0;
+	$allprefs['musicvisit']=0;
+	$allprefs['award']=0;
+	$allprefs['firstmusic']=0;
+	$allprefs['choice']=0;
+	$allprefs['level1']=0;
+	$allprefs['level2']=0;
+	$allprefs['level3']=0;
+	$allprefs['level4']=0;
+	$allprefs['level5']=0;
+	$allprefs['level6']=0;
+	$allprefs['level7']=0;
+	$allprefs['level8']=0;
+	$allprefs['level9']=0;
+	$allprefs['level10']=0;
+	$allprefs['level11']=0;
+	$allprefs['level12']=0;
+	$allprefs['level13']=0;
+	$allprefs['level14']=0;
+	$allprefs['level15']=0;
+	if ($allprefs['nummastered']>=15){
+		legacy_addnews("%s`% has mastered every discipline in `%Amleine's `%M`4usic `%S`4hop`%!!",$session['user']['name']);
+		$allprefs['masterful']=legacy_num($allprefs['masterful'])+1;
+		$allprefs['nummastered']=0;
+		$allprefs['plute']=0;
+		$allprefs['pfiddle']=0;
+		$allprefs['pbagpipes']=0;
+		$allprefs['pflute']=0;
+		$allprefs['pkettledrums']=0;
+		$allprefs['mlute']=0;
+		$allprefs['mfiddle']=0;
+		$allprefs['mbagpipes']=0;
+		$allprefs['mflute']=0;
+		$allprefs['mkettledrums']=0;
+		$allprefs['festival']=0;
+		$allprefs['madrigal']=0;
+		$allprefs['dirges']=0;
+		$allprefs['symphonies']=0;
+		$allprefs['sonatas']=0;
+	}
+	//if a player didn't finish the discipline, reset it
+	if ($allprefs['plute']==1) $allprefs['plute']=0;
+	if ($allprefs['pfiddle']==1) $allprefs['pfiddle']=0;
+	if ($allprefs['pbagpipes']==1) $allprefs['pbagpipes']=0;
+	if ($allprefs['pflute']==1) $allprefs['pflute']=0;
+	if ($allprefs['pkettledrums']==1) $allprefs['pkettledrums']=0;
+	if ($allprefs['mlute']==1) $allprefs['mlute']=0;
+	if ($allprefs['mfiddle']==1) $allprefs['mfiddle']=0;
+	if ($allprefs['mbagpipes']==1) $allprefs['mbagpipes']=0;
+	if ($allprefs['mflute']==1) $allprefs['mflute']=0;
+	if ($allprefs['mkettledrums']==1) $allprefs['mkettledrums']=0;
+	if ($allprefs['festival']==1) $allprefs['festival']=0;
+	if ($allprefs['madrigal']==1) $allprefs['madrigal']=0;
+	if ($allprefs['dirges']==1) $allprefs['dirges']=0;
+	if ($allprefs['symphonies']==1) $allprefs['symphonies']=0;
+	if ($allprefs['sonatas']==1) $allprefs['sonatas']=0;
+	legacy_set_module_pref('allprefs',serialize($allprefs));
+?>

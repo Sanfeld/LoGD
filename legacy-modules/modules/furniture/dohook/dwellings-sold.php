@@ -1,0 +1,12 @@
+<?php
+	$dwid=$args['dwid'];
+	legacy_set_module_objpref("dwellings",$dwid,"chair",0);
+	legacy_set_module_objpref("dwellings",$dwid,"custchair","");
+	legacy_set_module_objpref("dwellings",$dwid,"chairstress",0);
+	legacy_set_module_objpref("dwellings",$dwid,"table",0);
+	legacy_set_module_objpref("dwellings",$dwid,"custtable","");
+	legacy_set_module_objpref("dwellings",$dwid,"tablestress",0);
+	legacy_set_module_objpref("dwellings",$dwid,"bed",0);
+	legacy_set_module_objpref("dwellings",$dwid,"custbed","");
+	legacy_set_module_objpref("dwellings",$dwid,"bedstress",0);
+?>

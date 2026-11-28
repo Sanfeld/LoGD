@@ -1,0 +1,51 @@
+<?php
+$tname = legacy_translate_inline("Name (50 characters max)");
+$ttype = legacy_translate_inline("Type");
+$tchance = legacy_translate_inline("Reciprocal of the possibility, one item has an effect on newday");
+$tamount = legacy_translate_inline("Amount of X added at newday (Can be negative. Leave empty for script items)");
+$tnewdaytext = legacy_translate_inline("Text shown on newday if item has an effect (200 characters max) (For script items: Leave empty if a script shall be executed at newday)");
+$tdwellingtext = legacy_translate_inline("Text shown inside dwelling (200 characters max) (For script items: Leave empty if a script shall be executed on entrance)");
+$tgoldcost = legacy_translate_inline("Gold to pay for this item");
+$tgemcost = legacy_translate_inline("Gems to pay for this item");
+$tmindk = legacy_translate_inline("Minimum dragonkills required for purchasing this item");
+$tdwellingtextplural = legacy_translate_inline("Text shown inside dwelling if more than one item of this type is there. Use %s for the number of items. (200 characters max)");
+$tsubmit = legacy_translate_inline("Submit");
+
+legacy_rawoutput("<form action='runmodule.php?module=dwitems&op=commit-item' method='POST'>");
+legacy_rawoutput("<br>$tname<br>");
+legacy_rawoutput("<input id='input' name='name' width='2' maxlength='50'>");
+legacy_rawoutput("<br>$ttype<br>");
+legacy_rawoutput("<select name='type' class='input'>");
+legacy_rawoutput("<option value=\"0\">Charm</option>");
+legacy_rawoutput("<option value=\"1\">Gold</option>");
+legacy_rawoutput("<option value=\"2\">Gem</option>");
+legacy_rawoutput("<option value=\"3\">HP</option>");
+legacy_rawoutput("<option value=\"4\">MaxHP</option>");
+legacy_rawoutput("<option value=\"5\">Favor</option>");
+legacy_rawoutput("<option value=\"6\">Turn</option>");
+legacy_rawoutput("<option value=\"7\">Script</option>");
+legacy_rawoutput("</select>");
+legacy_rawoutput("<br>$tamount<br>");
+legacy_rawoutput("<input id='input' name='amount' width='2' maxlength='5'>");
+legacy_rawoutput("<br>$tchance<br>");
+legacy_rawoutput("<input id='input' name='chance' width='2' maxlength='5'>");
+legacy_rawoutput("<br>$tgoldcost<br>");
+legacy_rawoutput("<input id='input' name='goldcost' width='2' maxlength='5'>");
+legacy_rawoutput("<br>$tgemcost<br>");
+legacy_rawoutput("<input id='input' name='gemcost' width='2' maxlength='5'>");
+legacy_rawoutput("<br>$tmindk<br>");
+legacy_rawoutput("<input id='input' name='mindk' width='2' maxlength='5'>");
+legacy_rawoutput("<br>$tnewdaytext<br>");
+legacy_rawoutput("<textarea name='newdaytext' class='input' cols='50' rows='4'></textarea>");
+legacy_rawoutput("<br>$tdwellingtext<br>");
+legacy_rawoutput("<textarea name='dwellingtext' class='input' cols='50' rows='4'></textarea>");
+legacy_rawoutput("<br>$tdwellingtextplural<br>");
+legacy_rawoutput("<textarea name='dwellingtextplural' class='input' cols='50' rows='4'></textarea>");
+legacy_rawoutput("<br><input type='submit' class='button' value='$tsubmit'>");
+legacy_rawoutput("</form>");
+
+legacy_addnav("","runmodule.php?module=dwitems&op=commit-item");
+legacy_addnav("Return to the Grotto", "superuser.php");
+legacy_addnav("Editor");
+legacy_addnav("Delete and Edit Items", "runmodule.php?module=dwitems&op=delete-items");
+?>
