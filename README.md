@@ -1,4 +1,5 @@
-LoSD
+LOTGD
+
 ====
 
 Legend of the green dragon update.
