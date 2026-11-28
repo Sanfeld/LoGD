@@ -1,4 +1,4 @@
-# LoGD: Legend of the Green Dragon, updated
+# LOTGD: Legend of the Green Dragon, updated
 
 > *2014: "This will be used for all Legend of the Green Dragon code. The project
 > will be for updating all code to the latest and greatest. If it is all new
