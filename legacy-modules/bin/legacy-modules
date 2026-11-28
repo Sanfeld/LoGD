@@ -1,0 +1,154 @@
+#!/usr/bin/env php
+<?php
+
+/*
+ * Install, activate or check modules from the command line.
+ * Used by Install-LegacyModules.ps1; one module per call, so a module whose
+ * code dies on PHP 8 takes down only its own process.
+ *
+ *   php bin/legacy-modules status   <module> [<module> ...]
+ *   php bin/legacy-modules install  <module> [<module> ...]   (installs what it requires first)
+ *   php bin/legacy-modules activate <module> [<module> ...]   (installs first if needed)
+ *   php bin/legacy-modules deactivate <module> [<module> ...]
+ *
+ * Prints one line per module:  OK|FAIL|WARN <module> <message>
+ * Exit code: 0 all OK/WARN, 1 at least one FAIL.
+ */
+
+use Lotgd\DataCache;
+use Lotgd\Modules;
+use Lotgd\MySQL\Database;
+
+if (PHP_SAPI !== 'cli') {
+    http_response_code(404);
+    exit(1);
+}
+
+define('ALLOW_ANONYMOUS', true);
+$root = dirname(__DIR__);
+chdir($root);
+require $root . '/autoload.php';
+
+// Modules hooked on "everyhit" run inside common.php and can end the request
+// (serversuspend shows a maintenance page to anyone not logged in, which is
+// what a command line is). This tool needs none of them, so keep them out.
+foreach (glob($root . '/modules/*.php') ?: [] as $file) {
+    $code = @file_get_contents($file);
+    if ($code !== false && stripos($code, 'everyhit') !== false) {
+        Modules::block(basename($file, '.php'));
+    }
+}
+
+require $root . '/common.php';
+
+$command = $argv[1] ?? 'help';
+$names = array_values(array_filter(array_slice($argv, 2), fn ($n) => $n !== ''));
+
+if ($command === 'help' || $names === []) {
+    fwrite(STDERR, "Usage: php bin/legacy-modules status|install|activate|deactivate <module> [...]\n");
+    exit(2);
+}
+
+function lm_row(string $module): ?array
+{
+    $row = Database::getDoctrineConnection()->fetchAssociative(
+        'SELECT modulename, active, version FROM ' . Database::prefix('modules') . ' WHERE modulename = ?',
+        [$module]
+    );
+    return $row ?: null;
+}
+
+function lm_requires(string $module): array
+{
+    $info = Modules::getModuleInfo($module, false);
+    $requires = [];
+    foreach ((array) ($info['requires'] ?? []) as $key => $value) {
+        $requires[] = is_int($key) ? explode('|', (string) $value)[0] : (string) $key;
+    }
+    return $requires;
+}
+
+/** Install a module and, first, everything it requires. */
+function lm_install(string $module, array &$seen = []): array
+{
+    if (isset($seen[$module])) {
+        return ['OK', 'already handled'];
+    }
+    $seen[$module] = true;
+    if (!is_file('modules/' . $module . '.php')) {
+        return ['FAIL', 'module file not found'];
+    }
+    if (lm_row($module) !== null) {
+        return ['OK', 'already installed'];
+    }
+    foreach (lm_requires($module) as $required) {
+        [$status, $message] = lm_install($required, $seen);
+        if ($status === 'FAIL') {
+            return ['FAIL', "needs \"$required\", which failed: $message"];
+        }
+    }
+    DataCache::getInstance()->massinvalidate('inject-');
+    $ok = Modules::install($module, false);
+    if ($ok) {
+        return ['OK', 'installed'];
+    }
+    // Many old modules forget "return true;" in their _install(); the
+    // module row is written before that, so it is installed all the same.
+    if (lm_row($module) !== null) {
+        return ['WARN', 'installed, but its install function did not report success'];
+    }
+    return ['FAIL', 'not installed (unmet requirement or an error in the module)'];
+}
+
+$failed = false;
+foreach ($names as $module) {
+    if (!preg_match('/^[A-Za-z0-9_]+$/', $module)) {
+        echo "FAIL $module invalid module name\n";
+        $failed = true;
+        continue;
+    }
+    try {
+        switch ($command) {
+            case 'status':
+                $row = lm_row($module);
+                $state = $row === null ? 'not-installed' : ((int) $row['active'] === 1 ? 'active' : 'installed');
+                echo "OK $module $state\n";
+                break;
+            case 'install':
+                [$status, $message] = lm_install($module);
+                echo "$status $module $message\n";
+                $failed = $failed || $status === 'FAIL';
+                break;
+            case 'activate':
+                [$status, $message] = lm_install($module);
+                if ($status !== 'FAIL') {
+                    foreach (lm_requires($module) as $required) {
+                        $r = lm_row($required);
+                        if ($r !== null && (int) $r['active'] !== 1) {
+                            Modules::activate($required);
+                        }
+                    }
+                    Modules::activate($module);
+                    $r = lm_row($module);
+                    $status = ($r !== null && (int) $r['active'] === 1) ? 'OK' : 'FAIL';
+                    $message = $status === 'OK' ? 'active' : 'could not be activated';
+                }
+                echo "$status $module $message\n";
+                $failed = $failed || $status === 'FAIL';
+                break;
+            case 'deactivate':
+                Modules::deactivate($module);
+                echo "OK $module deactivated\n";
+                break;
+            default:
+                fwrite(STDERR, "Unknown command: $command\n");
+                exit(2);
+        }
+    } catch (\Throwable $error) {
+        $where = basename($error->getFile()) . ':' . $error->getLine();
+        echo 'FAIL ' . $module . ' ' . get_class($error) . ': ' . str_replace(["\r", "\n"], ' ', $error->getMessage()) . " ($where)\n";
+        $failed = true;
+    }
+}
+DataCache::getInstance()->massinvalidate('module_prepare');
+exit($failed ? 1 : 0);

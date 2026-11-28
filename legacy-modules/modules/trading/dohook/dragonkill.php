@@ -1,0 +1,16 @@
+<?php
+	$allprefs=unserialize(legacy_get_module_pref('allprefs'));
+	$allprefs['fox']=0;
+	$allprefs['fish']=0;
+	$allprefs['worms']=0;
+	$allprefs['bat']=0;
+	$allprefs['newt']=0;
+	$allprefs['dog']=0;
+	$allprefs['frog']=0;
+	$allprefs['wort']=0;
+	$allprefs['heads']=0;
+	$allprefs['wool']=0;
+	$allprefs['cloth']=0;
+	$allprefs['leather']=0;
+	legacy_set_module_pref('allprefs',serialize($allprefs));
+?>
