@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07090c">
+<title>The realm is out of reach</title>
+<style>
+html, body { margin: 0; min-height: 100vh; background: #07090c; color: #e9ece8;
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
+body { display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box;
+  background: radial-gradient(80% 50% at 50% 0%, rgba(61,220,151,.14), transparent 70%), #07090c; }
+.card { max-width: 360px; text-align: center; padding: 32px 24px; border-radius: 16px;
+  border: 1px solid rgba(255,255,255,.09); background: rgba(18,24,28,.7); }
+img { width: 72px; height: 72px; filter: drop-shadow(0 0 12px rgba(61,220,151,.35)); }
+h1 { font-family: "Palatino Linotype", Georgia, serif; font-size: 1.3rem; letter-spacing: .05em; color: #7dffbe; margin: 14px 0 8px; }
+p { color: #a3aca8; line-height: 1.6; margin: 0 0 20px; }
+button { font: inherit; font-weight: 600; padding: 10px 22px; border-radius: 10px; cursor: pointer;
+  border: 1px solid rgba(125,255,190,.5); background: linear-gradient(180deg,#45e6a0,#22b877); color: #04140c; }
+</style>
+</head>
+<body>
+<div class="card">
+  <img src="/templates_twig/noir_dragon/assets/emblem.svg" alt="">
+  <h1>The realm is out of reach</h1>
+  <p>Your phone has no connection right now. The dragon will still be there when you're back online.</p>
+  <button type="button" onclick="location.reload()">Try again</button>
+</div>
+</body>
+</html>

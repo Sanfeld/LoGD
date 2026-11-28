@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="{{ meta_description }}">
+    <title>{{ title }}</title>
+    {{ headscript_pre|raw }}
+    <link rel="stylesheet" href="{{ 'bootstrap'|asset('css') }}">
+    {{ headscript_mid|raw }}
+    <link rel="stylesheet" href="{{ '/templates/common/colors.css'|ver }}"/>
+    <link rel="stylesheet" href="{{ ('/' ~ template_path ~ '/assets/style.css')|ver }}"/>
+    {{ headscript|raw }}{{ script|raw }}
+</head>
+<body class="main-body">
+    <div class="container-fluid">
+        <div class="row page-header align-items-center">
+            <div class="col-4 pageheader-left text-center">
+                <button class="btn btn-secondary d-lg-none me-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasNav" aria-controls="offcanvasNav" aria-label="Open navigation menu">&#9776;</button>
+                <div class="d-flex gap-2 justify-content-center">
+                    <div class="motd">&nbsp;&nbsp;<strong data-lotgd-region="header" data-lotgd-slot="motd">{{ motd|raw }}</strong></div>
+                    <div class="petition"><strong data-lotgd-region="header" data-lotgd-slot="petition">{{ petition|raw }}</strong></div>
+                </div>
+            </div>
+            <div class="col-4 pageheader-center text-center" data-lotgd-title>{{ title }}</div>
+            <div class="col-4 pageheader-right text-end">
+                <button class="btn btn-secondary d-lg-none me-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasStats" aria-controls="offcanvasStats">&#128202;</button>
+                <nav class="mail-nav justify-content-end" aria-label="Player notifications">
+                    <span class="mail-nav__link">
+                        <img src="{{ '/' ~ template_path }}/assets/mail.gif" width="24" height="19" alt="Mail">
+                        <strong data-lotgd-region="header" data-lotgd-slot="mail">{{ mail|raw }}</strong>
+                    </span>
+                    <span class="mail-nav__link" data-lotgd-region="header" data-lotgd-slot="petitiondisplay">
+                        {{ petitiondisplay|raw }}
+                    </span>
+                    <span class="mail-nav__link mail-nav__grants" data-lotgd-region="header" data-lotgd-slot="grants">{{ grants|raw }}</span>
+                </nav>
+            </div>
+        </div>
+        <div class="row">
+            <nav class="col-lg-2 valign-top d-none d-lg-block">
+                <div class="navad-wrapper">{{ navad|raw }}</div>
+                <div class="nav-container" role="navigation" data-lotgd-region="nav">{{ nav|raw }}</div>
+            </nav>
+            <main class="col-12 col-lg-8 main-content valign-top">
+                <div class="verticalad-wrapper">{{ verticalad|raw }}</div>
+                {{ bodyad|raw }}
+                <div data-lotgd-region="content">{{ content|raw }}</div>
+            </main>
+            <aside class="col-lg-2 valign-top d-none d-lg-block">
+                <div data-lotgd-region="stats">{{ stats|raw }}</div>
+                <br>
+                {{ paypal|raw }}
+            </aside>
+        </div>
+        <div class="row">
+            <div class="col-12">
+                <table class="w-100" height="20">
+                    <tr>
+                        <td class="align-center"></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-12">
+                <table class="w-100">
+                    <tr>
+                        <td colspan="3" height="10" class="align-center"></td>
+                    </tr>
+                    <tr>
+                        <td class="px-2"></td>
+                        <td class="valign-top">
+                            <table class="colOtWhite w-100">
+                                <tr>
+                                    <td class="valign-top">{{ copyright|raw }}Design: Puritanic AI Mobile theme by NB-Core</td>
+                                    <td class="valign-top align-right">{{ source|raw }}<br />{{ version }}<br />({{ pagegen|raw }})</td>
+                                </tr>
+                            </table>
+                        </td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td colspan="3" height="10" class="align-center"></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="offcanvas offcanvas-start" tabindex="-1" id="offcanvasNav" aria-labelledby="offcanvasNavLabel" data-lotgd-close-on-swap>
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="offcanvasNavLabel">Navigation</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body">
+            <div class="navad-wrapper">{{ navad|raw }}</div>
+            <div class="nav-container" role="navigation" data-lotgd-region="nav">{{ nav|raw }}</div>
+        </div>
+    </div>
+
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasStats" aria-labelledby="offcanvasStatsLabel" data-lotgd-close-on-swap>
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="offcanvasStatsLabel">Stats</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body">
+            <div data-lotgd-region="stats">{{ stats|raw }}</div>
+            <br>
+            {{ paypal|raw }}
+        </div>
+    </div>
+
+    <script src="{{ 'bootstrap'|asset('js') }}" defer></script>
+</body>
+</html>
