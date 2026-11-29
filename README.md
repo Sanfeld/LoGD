@@ -104,7 +104,7 @@ Player ──HTTPS──▶ Cloudflare ──tunnel (outbound from the server)�
 
 ### In the game itself
 
-Only three NB-Core files are changed. Both changes are small and marked in the
+Only three NB-Core files are changed. All three changes are small and marked in the
 code:
 
 * **`src/Lotgd/Entity/Account.php`:** old modules often store numbers in fields
