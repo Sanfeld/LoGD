@@ -1,0 +1,9 @@
+{
+  "name": "Crimson Dragon",
+  "author": "Sanfeld",
+  "license": "MIT",
+  "version": "1.0.0",
+  "regions": true,
+  "overlay": true,
+  "description": "Noir Dragon in bright red with gold."
+}

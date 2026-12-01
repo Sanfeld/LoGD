@@ -1,0 +1,9 @@
+{
+  "name": "Frost Dragon",
+  "author": "Sanfeld",
+  "license": "MIT",
+  "version": "1.0.0",
+  "regions": true,
+  "overlay": true,
+  "description": "Noir Dragon in ice blue with silver."
+}

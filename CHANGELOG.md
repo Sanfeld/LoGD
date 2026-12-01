@@ -4,6 +4,16 @@ Each version here is published as a GitHub release when `VERSION` changes on
 `master`. The server's LoGD Updater installs it from the game's
 **Superuser Grotto → Game updates** page.
 
+## 2026.12.4
+
+- **Seven new colour versions of Noir Dragon**, each its own skin in
+  **Preferences → Skin**: Crimson (red), Amethyst (purple), Sandstone (tan),
+  Bloodmoon (dark red), Shadow (silver on black), Frost (ice blue) and
+  Ember (orange). Same layout, phone buttons and Travel menu, each with its
+  own coloured dragon eye.
+- Noir Dragon's colours are now settings, so the colour versions share all
+  of its code and every future improvement reaches them too.
+
 ## 2026.12.3
 
 - **Updater fix: database step.** Updates failed at "Updating the database"
