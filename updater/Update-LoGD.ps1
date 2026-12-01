@@ -86,9 +86,28 @@ function Get-InstalledVersion([string]$Folder) {
     return ''
 }
 
+# Runs a program and returns its output (stdout and stderr) as text lines.
+# In Windows PowerShell 5.1, "2>&1" with ErrorActionPreference=Stop turns the
+# first stderr line into a terminating error, so it is relaxed just here.
+function Invoke-Native([string]$Exe, [string[]]$Arguments) {
+    $saved = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        $out = & $Exe @Arguments 2>&1 | ForEach-Object { "$_" }
+        return [pscustomobject]@{ Code = $LASTEXITCODE; Lines = @($out) }
+    } finally {
+        $ErrorActionPreference = $saved
+    }
+}
+
+# The last few lines that say something (tools often end with blank lines).
+function Get-Tail($Lines, [int]$Count = 4) {
+    return (@($Lines | Where-Object { $_ -and $_.Trim() }) | Select-Object -Last $Count | ForEach-Object { $_.Trim() }) -join ' | '
+}
+
 function Invoke-Robocopy([string[]]$Arguments) {
-    $out = & robocopy.exe @Arguments /R:2 /W:2 /NFL /NDL /NJH /NJS /NP 2>&1
-    if ($LASTEXITCODE -ge 8) { throw "robocopy failed (code $LASTEXITCODE): $($out -join ' ')" }
+    $r = Invoke-Native 'robocopy.exe' ($Arguments + @('/R:2', '/W:2', '/NFL', '/NDL', '/NJH', '/NJS', '/NP'))
+    if ($r.Code -ge 8) { throw "robocopy failed (code $($r.Code)): $(Get-Tail $r.Lines)" }
 }
 
 # ---------------------------------------------------------------------------
@@ -258,6 +277,21 @@ function Install-Update([string]$Why) {
     }
     if ((Get-InstalledVersion $newGame) -ne $target) { throw "the release says it is $(Get-InstalledVersion $newGame), not $target; nothing was changed" }
 
+    # A newer updater comes first: it may fix how the rest of the update works.
+    # Replace this script, ask for the same update again, and let the next run
+    # (within a minute) carry on with the new updater.
+    $newUpdater = Join-Path $x 'updater\Update-LoGD.ps1'
+    if ($PSCommandPath -and (Test-Path $newUpdater) -and
+        (Get-FileHash $newUpdater).Hash -ne (Get-FileHash $PSCommandPath).Hash) {
+        Copy-Item $newUpdater $PSCommandPath -Force
+        $again = @{ action = 'update'; by = 'updater'; at = (Get-Date).ToUniversalTime().ToString('o') } | ConvertTo-Json
+        [IO.File]::WriteAllText((Join-Path $UpdDir 'request-0-updater.json'), $again, (New-Object Text.UTF8Encoding($false)))
+        Remove-Item $WorkDir -Recurse -Force -ErrorAction SilentlyContinue
+        $script:status.state = "The updater updated itself; installing $target with the new updater in a minute..."
+        Write-Log "Updater replaced by the one in $target; the update continues on the next run"
+        return
+    }
+
     $script:status.state = "Saving the current version ($from) for going back..."; Save-Status
     New-Item -ItemType Directory -Path $BackupDir -Force | Out-Null
     Invoke-Robocopy @($Game, $BackupDir, '/MIR')
@@ -289,13 +323,20 @@ function Install-Update([string]$Why) {
 
         # Database changes that come with the new version.
         $script:status.state = "Updating the database for $target..."; Save-Status
+        # Doctrine's own command, not bin\doctrine: that wrapper needs passthru(),
+        # which the server's php.ini disables. Errors go to the output, not just the log.
         Push-Location $Game
         try {
-            $out = & $PhpExe 'bin\doctrine' 'migrations:migrate' '--no-interaction' '--allow-no-migration' 2>&1
-            $code = $LASTEXITCODE
+            $r = Invoke-Native $PhpExe @('-d', 'display_errors=stderr', 'vendor\bin\doctrine-migrations', 'migrations:migrate',
+                '--configuration=src/Lotgd/Config/migrations.php', '--db-configuration=src/Lotgd/Config/migrations-db.php',
+                '--no-interaction', '--allow-no-migration')
         } finally { Pop-Location }
-        Write-Log ("Migrations (exit $code): " + (($out | Select-Object -Last 5) -join ' | '))
-        if ($code -ne 0) { throw "the database update failed: $(($out | Select-Object -Last 3) -join ' ')" }
+        Write-Log ("Migrations (exit $($r.Code)): " + (Get-Tail $r.Lines 6))
+        if ($r.Code -ne 0) {
+            $why = Get-Tail $r.Lines
+            if (-not $why) { $why = "exit code $($r.Code), no output; see data\logs\php-errors.log" }
+            throw "the database update failed: $why"
+        }
 
         Clear-GameCache
         Start-Game; $stopped = $false
@@ -310,10 +351,6 @@ function Install-Update([string]$Why) {
         $script:config.failedVersion = $target
         throw "Update to $target failed ($why). The game was put back to $from."
     }
-
-    # Keep the updater itself current.
-    $newUpdater = Join-Path $x 'updater\Update-LoGD.ps1'
-    if ($PSCommandPath -and (Test-Path $newUpdater)) { Copy-Item $newUpdater $PSCommandPath -Force }
 
     Remove-Item $WorkDir -Recurse -Force -ErrorAction SilentlyContinue
     $script:config.failedVersion = ''

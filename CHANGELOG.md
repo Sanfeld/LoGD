@@ -4,6 +4,18 @@ Each version here is published as a GitHub release when `VERSION` changes on
 `master`. The server's LoGD Updater installs it from the game's
 **Superuser Grotto → Game updates** page.
 
+## 2026.12.3
+
+- **Updater fix: database step.** Updates failed at "Updating the database"
+  with an empty error, and were put back. The game's `bin\doctrine` helper
+  needs `passthru()`, which the server's hardened PHP settings switch off,
+  and PHP showed no error because error display is off. The updater now runs
+  Doctrine's own command directly, which needs no disabled functions, and
+  shows the real error text if this step ever fails.
+- **The updater updates itself first.** When a release brings a newer updater,
+  it replaces itself before installing and then continues. A bug in the
+  updater can then no longer block the update that fixes it.
+
 ## 2026.12.2
 
 - **Updater fix:** release notes with special characters (such as the ·
