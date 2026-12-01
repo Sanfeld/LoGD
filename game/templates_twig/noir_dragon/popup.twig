@@ -1,3 +1,5 @@
+{#- Shared code and assets of Noir Dragon and its colour versions. -#}
+{%- set nd_assets = '/templates_twig/noir_dragon/assets' -%}
 <!DOCTYPE html>
 <html lang="{{ lang }}" data-bs-theme="dark">
 <head>
@@ -5,17 +7,18 @@
     <title>{{ title }}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="{{ meta_description }}">
-    <link rel="icon" type="image/svg+xml" href="{{ '/' ~ template_path }}/assets/emblem.svg">
+    <link rel="icon" type="image/svg+xml" href="{{ nd_assets }}/emblem.svg">
     {{ headscript_pre|raw }}
     {{ headscript_mid|raw }}
     <link rel="stylesheet" href="{{ '/templates/common/colors.css'|ver }}"/>
-    <link rel="stylesheet" href="{{ ('/' ~ template_path ~ '/assets/style.css')|ver }}"/>
+    <link rel="stylesheet" href="{{ (nd_assets ~ '/style.css')|ver }}"/>
+    {# nd-theme #}
     {{ headscript|raw }}{{ script|raw }}
 </head>
 <body class="popup-body nd-body">
     <div class="nd-popup nd-glass">
         <div class="nd-popup__head">
-            <img src="{{ '/' ~ template_path }}/assets/emblem.svg" alt="" width="28" height="28">
+            <img src="{{ nd_assets }}/emblem.svg" alt="" width="28" height="28">
             <strong>{{ title }}</strong>
         </div>
         <div class="main-content nd-popup__body">

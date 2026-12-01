@@ -1,3 +1,5 @@
+{#- Shared code and assets of Noir Dragon and its colour versions. -#}
+{%- set nd_assets = '/templates_twig/noir_dragon/assets' -%}
 <!DOCTYPE html>
 <html lang="{{ lang }}" data-bs-theme="dark">
 <head>
@@ -6,9 +8,9 @@
     <meta name="description" content="{{ meta_description }}">
     <meta name="theme-color" content="#07090c">
     <title>{{ title }}</title>
-    <link rel="icon" type="image/svg+xml" href="{{ '/' ~ template_path }}/assets/emblem.svg">
-    <link rel="manifest" href="{{ '/' ~ template_path }}/assets/manifest.webmanifest">
-    <link rel="apple-touch-icon" href="{{ '/' ~ template_path }}/assets/icon-180.png">
+    <link rel="icon" type="image/svg+xml" href="{{ nd_assets }}/emblem.svg">
+    <link rel="manifest" href="{{ nd_assets }}/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="{{ nd_assets }}/icon-180.png">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -17,7 +19,8 @@
     <link rel="stylesheet" href="{{ 'bootstrap'|asset('css') }}">
     {{ headscript_mid|raw }}
     <link rel="stylesheet" href="{{ '/templates/common/colors.css'|ver }}"/>
-    <link rel="stylesheet" href="{{ ('/' ~ template_path ~ '/assets/style.css')|ver }}"/>
+    <link rel="stylesheet" href="{{ (nd_assets ~ '/style.css')|ver }}"/>
+    {# nd-theme #}
     {{ headscript|raw }}{{ script|raw }}
 </head>
 <body class="main-body nd-body">
@@ -34,7 +37,7 @@
             <div class="petition" data-lotgd-region="header" data-lotgd-slot="petition">{{ petition|raw }}</div>
         </div>
         <div class="nd-brand">
-            <img class="nd-brand__emblem" src="{{ '/' ~ template_path }}/assets/emblem.svg" alt="" width="44" height="44">
+            <img class="nd-brand__emblem" src="{{ nd_assets }}/emblem.svg" alt="" width="44" height="44">
             <div class="nd-brand__text">
                 <span class="nd-brand__title">{{ gamename|default('Legend of the Green Dragon') }}</span>
                 <span class="nd-brand__page" data-lotgd-title>{{ title }}</span>
@@ -117,8 +120,8 @@
     </div>
     <div class="offcanvas-body nd-sheet__body"></div>
 </div>
-<script src="{{ '/' ~ template_path }}/assets/pwa.js" defer></script>
-<script src="{{ ('/' ~ template_path ~ '/assets/dock.js')|ver }}" defer></script>
+<script src="{{ nd_assets }}/pwa.js" defer></script>
+<script src="{{ (nd_assets ~ '/dock.js')|ver }}" defer></script>
 <script src="{{ 'bootstrap'|asset('js') }}" defer></script>
 </body>
 </html>

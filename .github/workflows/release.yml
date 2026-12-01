@@ -63,6 +63,10 @@ jobs:
             | xargs -0 -n 50 -P 4 php -l > /tmp/lint.txt 2>&1 || { grep -v '^No syntax errors' /tmp/lint.txt; exit 1; }
           echo "PHP files checked: $(grep -c '^No syntax errors' /tmp/lint.txt)"
 
+      - name: Check the skin's colour versions are up to date
+        if: steps.v.outputs.exists != '1'
+        run: python3 tools/skin-variants/build.py --check
+
       - name: Build lotgd-${{ steps.v.outputs.version }}.zip
         if: steps.v.outputs.exists != '1'
         run: |

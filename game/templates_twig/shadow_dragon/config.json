@@ -1,0 +1,9 @@
+{
+  "name": "Shadow Dragon",
+  "author": "Sanfeld",
+  "license": "MIT",
+  "version": "1.0.0",
+  "regions": true,
+  "overlay": true,
+  "description": "Noir Dragon in silver on near-black with steel blue."
+}

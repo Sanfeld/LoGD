@@ -284,6 +284,7 @@ Several real bugs were found this way:
 | `support/` | `cloudflare-real-ip.php`: the real player IP behind the tunnel |
 | `game/` | The game (NB-Core) with the Noir Dragon skin and the three fixes, ready to deploy (dependencies included in `vendor/`) |
 | `game/templates_twig/noir_dragon/` | The Noir Dragon skin and phone app |
+| `game/templates_twig/*_dragon/` | Its seven colour versions (Crimson, Amethyst, Sandstone, Bloodmoon, Shadow, Frost, Ember), built by `tools/skin-variants/build.py` |
 | [`legacy-modules/`](legacy-modules/README.md) | The 614 converted modules, `Install-LegacyModules.ps1` and the `legacy-modules` command-line tool |
 | [`updater/`](updater/README.md) | The LoGD Updater: installs new releases when asked on the Game updates page |
 | `game/modules/gameupdate.php` | The **Game updates** page in the Superuser Grotto |
