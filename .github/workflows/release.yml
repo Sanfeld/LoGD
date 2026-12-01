@@ -1,11 +1,14 @@
 # Publishes a new game version as a GitHub release when VERSION changes on master.
 # The server's LoGD Updater installs releases from here (see updater/README.md).
+# On pull requests it runs every check and builds the zip, but publishes nothing.
 name: Release
 
 on:
   push:
     branches: [master]
     paths: [VERSION]
+  pull_request:
+    branches: [master]
   workflow_dispatch:
 
 permissions:
@@ -80,8 +83,16 @@ jobs:
           [ -s notes.md ] || echo "Version $v" > notes.md
           cat notes.md
 
+      - name: Keep the zip from a pull request (not published)
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: lotgd-${{ steps.v.outputs.version }}-test
+          path: dist/lotgd-*.zip*
+          retention-days: 7
+
       - name: Publish
-        if: steps.v.outputs.exists != '1'
+        if: steps.v.outputs.exists != '1' && github.event_name != 'pull_request'
         run: |
           v='${{ steps.v.outputs.version }}'
           gh release create "v$v" "dist/lotgd-$v.zip" "dist/lotgd-$v.zip.sha256" \
