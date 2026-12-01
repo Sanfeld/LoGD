@@ -28,9 +28,10 @@ the classic browser RPG from 2002. It is brought up to date and running at
 2. [What changed](#what-changed)
 3. [How we built the mobile app](#how-we-built-the-mobile-app)
 4. [What's where](#whats-where)
-5. [Installing](#installing)
-6. [Known limits](#known-limits)
-7. [License](#license)
+5. [Updating the game](#updating-the-game)
+6. [Installing](#installing)
+7. [Known limits](#known-limits)
+8. [License](#license)
 
 ---
 
@@ -284,9 +285,31 @@ Several real bugs were found this way:
 | `game/` | The game (NB-Core) with the Noir Dragon skin and the three fixes, ready to deploy (dependencies included in `vendor/`) |
 | `game/templates_twig/noir_dragon/` | The Noir Dragon skin and phone app |
 | [`legacy-modules/`](legacy-modules/README.md) | The 614 converted modules, `Install-LegacyModules.ps1` and the `legacy-modules` command-line tool |
+| [`updater/`](updater/README.md) | The LoGD Updater: installs new releases when asked on the Game updates page |
+| `game/modules/gameupdate.php` | The **Game updates** page in the Superuser Grotto |
+| `VERSION`, `CHANGELOG.md` | The version number and release notes; changing `VERSION` on `master` publishes a release |
 | `tools/Set-LoGDSecurity.ps1` | Turns on HSTS and proxy trust |
 | `tools/Install-PhpMyAdmin.ps1` | Optional: phpMyAdmin on `http://127.0.0.1:8081`, reachable only on the server itself |
 | [`tools/module-fixers/`](tools/module-fixers/README.md) | The scripts that converted the old modules, for converting more |
+
+## Updating the game
+
+New versions are published as **GitHub releases** of this repository, with a
+version number in `VERSION` and notes in [`CHANGELOG.md`](CHANGELOG.md). On
+the server, the game's **Superuser Grotto → Game updates** page shows when a
+new version is out. One tap installs it:
+
+* the files are checked against the release's checksum;
+* the current version is kept so you can go back;
+* the database is updated;
+* the update is undone by itself if the game doesn't come back up.
+
+Nightly updates are optional and start switched off.
+
+The game can't change its own files, so a small Windows task, the
+**LoGD Updater**, does the installing. The page only leaves it requests. See
+[`updater/README.md`](updater/README.md) for how it works and the one-time
+setup.
 
 ## Installing
 

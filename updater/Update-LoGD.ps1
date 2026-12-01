@@ -1,0 +1,394 @@
+#Requires -RunAsAdministrator
+<#
+.SYNOPSIS
+    LoGD Updater: installs new versions of the game from GitHub releases.
+
+.DESCRIPTION
+    Runs every minute as SYSTEM (scheduled task "LoGD Updater", created by
+    Install-LoGDUpdater.ps1). Most runs do nothing and end at once. It:
+
+      - checks GitHub for a new release every 6 hours, or when asked;
+      - does what the game's "Game updates" page asks (data\update\request-*.json):
+        check, update, rollback, nightly updates on/off;
+      - with nightly updates on, installs a new release between 03:00 and 05:00.
+
+    An update:
+      1. downloads lotgd-<version>.zip from the release and checks its SHA-256
+      2. copies the current game to data\private\update-previous (for going back)
+      3. stops the game, copies the new files over it (never dbconnect.php,
+         the installer or logs; old modules only where they are installed)
+      4. runs the database migrations, clears the caches, starts the game
+      5. checks that the game answers; if not, puts the old files back.
+
+    The game itself never changes its own files: they stay read-only for the
+    web server. The game only leaves request files and reads status.json.
+#>
+param(
+    [string]$Root      = 'C:\inetpub\lotgd',
+    [string]$Repo      = 'Sanfeld/LoGD',
+    [string]$AppPool   = 'LoGD',
+    [string]$HostName  = 'lotgd.sanfeld.com',
+    [int]$HttpsPort    = 8443,
+    [string]$PhpExe    = 'C:\PHP\lotgd\php.exe',
+    [switch]$CheckNow
+)
+
+$ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+
+$Game        = Join-Path $Root 'game'
+$UpdDir      = Join-Path $Root 'data\update'
+$Private     = Join-Path $Root 'data\private'
+$BackupDir   = Join-Path $Private 'update-previous'
+$WorkDir     = Join-Path $Private 'update-work'
+$ConfigFile  = Join-Path $Private 'updater-config.json'
+$LogFile     = Join-Path $Private 'updater.log'
+$StatusFile  = Join-Path $UpdDir 'status.json'
+$CheckEvery  = [TimeSpan]::FromHours(6)
+
+# ---------------------------------------------------------------------------
+# Small helpers
+# ---------------------------------------------------------------------------
+function Write-Log([string]$Text) {
+    $line = '{0:yyyy-MM-dd HH:mm:ss}  {1}' -f (Get-Date), $Text
+    Add-Content -Path $LogFile -Value $line -Encoding UTF8
+    if ((Get-Item $LogFile).Length -gt 1MB) {
+        $keep = Get-Content $LogFile -Tail 2000
+        Set-Content -Path $LogFile -Value $keep -Encoding UTF8
+    }
+}
+
+function Read-Json([string]$Path) {
+    if (-not (Test-Path $Path)) { return $null }
+    try { return (Get-Content -Raw -Path $Path) | ConvertFrom-Json } catch { return $null }
+}
+
+function Write-JsonFile([string]$Path, $Object) {
+    $json = $Object | ConvertTo-Json -Depth 5
+    $tmp = "$Path.tmp"
+    [IO.File]::WriteAllText($tmp, $json, (New-Object Text.UTF8Encoding($false)))
+    Move-Item -Path $tmp -Destination $Path -Force
+}
+
+function ConvertTo-Ver([string]$Text) {
+    $t = ($Text -replace '^[vV]', '').Trim()
+    $v = $null
+    if ([version]::TryParse($t, [ref]$v)) { return $v }
+    return $null
+}
+
+function Get-InstalledVersion([string]$Folder) {
+    $f = Join-Path $Folder 'LOTGD_VERSION'
+    if (Test-Path $f) { return (Get-Content -Raw $f).Trim() }
+    return ''
+}
+
+function Invoke-Robocopy([string[]]$Arguments) {
+    $out = & robocopy.exe @Arguments /R:2 /W:2 /NFL /NDL /NJH /NJS /NP 2>&1
+    if ($LASTEXITCODE -ge 8) { throw "robocopy failed (code $LASTEXITCODE): $($out -join ' ')" }
+}
+
+# ---------------------------------------------------------------------------
+# State shown on the game's "Game updates" page
+# ---------------------------------------------------------------------------
+$config = Read-Json $ConfigFile
+if (-not $config) { $config = [pscustomobject]@{} }
+foreach ($k in 'auto', 'failedVersion', 'lastAutoTry') {
+    if (-not ($config.PSObject.Properties.Name -contains $k)) {
+        $config | Add-Member -NotePropertyName $k -NotePropertyValue $(if ($k -eq 'auto') { $false } else { '' })
+    }
+}
+
+$old = Read-Json $StatusFile
+$status = [ordered]@{
+    current     = Get-InstalledVersion $Game
+    latest      = ''
+    available   = $false
+    notes       = ''
+    zipUrl      = ''
+    shaUrl      = ''
+    checkedAt   = ''
+    auto        = [bool]$config.auto
+    state       = ''
+    error       = ''
+    lastResult  = ''
+    canRollback = (Test-Path (Join-Path $BackupDir 'common.php'))
+    previous    = Get-InstalledVersion $BackupDir
+    history     = @()
+    updaterSeen = (Get-Date).ToString('yyyy-MM-dd HH:mm')
+}
+if ($old) {
+    foreach ($k in 'latest', 'notes', 'zipUrl', 'shaUrl', 'checkedAt', 'error', 'lastResult') {
+        if ($null -ne $old.$k) { $status[$k] = [string]$old.$k }
+    }
+    if ($old.history) { $status.history = @($old.history) }
+}
+
+function Save-Status {
+    $script:status.current = Get-InstalledVersion $Game
+    $script:status.previous = Get-InstalledVersion $BackupDir
+    $script:status.canRollback = (Test-Path (Join-Path $BackupDir 'common.php'))
+    $cur = ConvertTo-Ver $script:status.current
+    $lat = ConvertTo-Ver $script:status.latest
+    $script:status.available = [bool]($lat -and ((-not $cur) -or ($lat -gt $cur)))
+    $script:status.auto = [bool]$script:config.auto
+    Write-JsonFile $StatusFile $script:status
+}
+
+function Add-History([string]$Text) {
+    $line = '{0:yyyy-MM-dd HH:mm}  {1}' -f (Get-Date), $Text
+    $script:status.history = @($line) + @($script:status.history | Select-Object -First 19)
+    Write-Log $Text
+}
+
+# ---------------------------------------------------------------------------
+# GitHub
+# ---------------------------------------------------------------------------
+function Update-Check {
+    try {
+        $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/releases/latest" -UseBasicParsing `
+            -Headers @{ 'User-Agent' = 'LoGD-Updater'; 'Accept' = 'application/vnd.github+json' }
+        $zip = $rel.assets | Where-Object { $_.name -like 'lotgd-*.zip' } | Select-Object -First 1
+        $sha = $rel.assets | Where-Object { $_.name -like 'lotgd-*.zip.sha256' } | Select-Object -First 1
+        if (-not $zip -or -not $sha) { throw "release $($rel.tag_name) has no lotgd-*.zip with a .sha256" }
+        $script:status.latest = ($rel.tag_name -replace '^[vV]', '')
+        $script:status.notes = [string]$rel.body
+        if ($script:status.notes.Length -gt 4000) { $script:status.notes = $script:status.notes.Substring(0, 4000) + ' ...' }
+        $script:status.zipUrl = $zip.browser_download_url
+        $script:status.shaUrl = $sha.browser_download_url
+        $script:status.error = ''
+    } catch {
+        if ($_.Exception.Response -and [int]$_.Exception.Response.StatusCode -eq 404) {
+            $script:status.error = 'No release has been published on GitHub yet.'
+        } else {
+            $script:status.error = "Could not check GitHub: $($_.Exception.Message)"
+        }
+    }
+    $script:status.checkedAt = (Get-Date).ToString('yyyy-MM-dd HH:mm')
+}
+
+# ---------------------------------------------------------------------------
+# The game
+# ---------------------------------------------------------------------------
+function Stop-Game {
+    Import-Module WebAdministration
+    if ((Get-WebAppPoolState -Name $AppPool).Value -ne 'Stopped') {
+        Stop-WebAppPool -Name $AppPool
+        for ($i = 0; $i -lt 30 -and (Get-WebAppPoolState -Name $AppPool).Value -ne 'Stopped'; $i++) { Start-Sleep -Seconds 1 }
+    }
+}
+
+function Start-Game {
+    Import-Module WebAdministration
+    if ((Get-WebAppPoolState -Name $AppPool).Value -ne 'Started') { Start-WebAppPool -Name $AppPool }
+}
+
+function Clear-GameCache {
+    Get-ChildItem (Join-Path $Root 'data\cache') -Force -ErrorAction SilentlyContinue |
+        Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+}
+
+# True when the game's home page answers normally (through IIS, as players reach it).
+function Test-Game {
+    $old = [Net.ServicePointManager]::ServerCertificateValidationCallback
+    [Net.ServicePointManager]::ServerCertificateValidationCallback = { $true }   # loopback, self-signed
+    try {
+        for ($i = 0; $i -lt 12; $i++) {
+            try {
+                $req = [Net.HttpWebRequest]::Create("https://127.0.0.1:$HttpsPort/home.php")
+                $req.Host = $HostName
+                $req.Timeout = 20000
+                $req.AllowAutoRedirect = $true
+                $res = $req.GetResponse()
+                $body = (New-Object IO.StreamReader($res.GetResponseStream())).ReadToEnd()
+                $code = [int]$res.StatusCode
+                $res.Close()
+                if ($code -eq 200 -and $body -match '<html' -and $body -notmatch 'Application Error') { return $true }
+            } catch { }
+            Start-Sleep -Seconds 5
+        }
+        return $false
+    } finally {
+        [Net.ServicePointManager]::ServerCertificateValidationCallback = $old
+    }
+}
+
+function Restore-Backup {
+    Stop-Game
+    Invoke-Robocopy @($BackupDir, $Game, '/MIR', '/XF', 'dbconnect.php')
+    Clear-GameCache
+    Start-Game
+}
+
+# ---------------------------------------------------------------------------
+# Update
+# ---------------------------------------------------------------------------
+function Install-Update([string]$Why) {
+    $target = $script:status.latest
+    $from = Get-InstalledVersion $Game
+    if (-not $from) { $from = 'unknown' }
+    if (-not $script:status.zipUrl) { throw 'Nothing to install: check for updates first.' }
+
+    $script:status.state = "Downloading $target..."; $script:status.error = ''; Save-Status
+    if (Test-Path $WorkDir) { Remove-Item $WorkDir -Recurse -Force }
+    New-Item -ItemType Directory -Path $WorkDir -Force | Out-Null
+    $zip = Join-Path $WorkDir 'release.zip'
+    $headers = @{ 'User-Agent' = 'LoGD-Updater' }
+    Invoke-WebRequest -Uri $script:status.zipUrl -OutFile $zip -UseBasicParsing -Headers $headers
+    $shaText = (Invoke-WebRequest -Uri $script:status.shaUrl -UseBasicParsing -Headers $headers).Content
+    if ($shaText -is [byte[]]) { $shaText = [Text.Encoding]::ASCII.GetString($shaText) }
+    $expected = ($shaText.Trim() -split '\s+')[0].ToUpperInvariant()
+    $actual = (Get-FileHash $zip -Algorithm SHA256).Hash
+    if ($expected -ne $actual) { throw "the download's checksum is wrong (expected $expected, got $actual); nothing was changed" }
+
+    $script:status.state = "Unpacking $target..."; Save-Status
+    $x = Join-Path $WorkDir 'x'
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    [IO.Compression.ZipFile]::ExtractToDirectory($zip, $x)
+    $newGame = Join-Path $x 'game'
+    foreach ($must in 'common.php', 'LOTGD_VERSION', 'src\Lotgd', 'vendor\autoload.php') {
+        if (-not (Test-Path (Join-Path $newGame $must))) { throw "the release is incomplete (game\$must missing); nothing was changed" }
+    }
+    if ((Get-InstalledVersion $newGame) -ne $target) { throw "the release says it is $(Get-InstalledVersion $newGame), not $target; nothing was changed" }
+
+    $script:status.state = "Saving the current version ($from) for going back..."; Save-Status
+    New-Item -ItemType Directory -Path $BackupDir -Force | Out-Null
+    Invoke-Robocopy @($Game, $BackupDir, '/MIR')
+
+    $script:status.state = "Installing $target (the game is down for about a minute)..."; Save-Status
+    Write-Log "Installing $target over $from ($Why)"
+    $stopped = $false
+    try {
+        Stop-Game; $stopped = $true
+
+        # The game: everything except the server's own files and the installer (removed at lock-down).
+        Invoke-Robocopy @($newGame, $Game, '/E',
+            '/XF', (Join-Path $newGame 'dbconnect.php'), (Join-Path $newGame 'installer.php'),
+            '/XD', (Join-Path $newGame 'install'), (Join-Path $newGame 'logs'))
+
+        # Old modules: only update the ones installed here, and never over a module the game itself ships.
+        $legacy = Join-Path $x 'legacy-modules\modules'
+        $updated = 0
+        if (Test-Path $legacy) {
+            $gameModules = Join-Path $newGame 'modules'
+            Get-ChildItem $legacy -Recurse -File | ForEach-Object {
+                $rel = $_.FullName.Substring($legacy.Length).TrimStart('\')
+                if (Test-Path (Join-Path $gameModules $rel)) { return }
+                $dest = Join-Path (Join-Path $Game 'modules') $rel
+                if (Test-Path $dest) { Copy-Item $_.FullName $dest -Force; $updated++ }
+            }
+        }
+        Write-Log "Old modules updated in place: $updated files"
+
+        # Database changes that come with the new version.
+        $script:status.state = "Updating the database for $target..."; Save-Status
+        Push-Location $Game
+        try {
+            $out = & $PhpExe 'bin\doctrine' 'migrations:migrate' '--no-interaction' '--allow-no-migration' 2>&1
+            $code = $LASTEXITCODE
+        } finally { Pop-Location }
+        Write-Log ("Migrations (exit $code): " + (($out | Select-Object -Last 5) -join ' | '))
+        if ($code -ne 0) { throw "the database update failed: $(($out | Select-Object -Last 3) -join ' ')" }
+
+        Clear-GameCache
+        Start-Game; $stopped = $false
+        $script:status.state = "Checking that $target works..."; Save-Status
+        if (-not (Test-Game)) { throw 'the game did not answer normally after the update' }
+    } catch {
+        $why = $_.Exception.Message
+        Write-Log "Update to $target FAILED: $why. Going back to $from."
+        $script:status.state = "Something went wrong, going back to $from..."; Save-Status
+        try { Restore-Backup } catch { Write-Log "Going back failed too: $($_.Exception.Message)" }
+        if ($stopped) { Start-Game }
+        $script:config.failedVersion = $target
+        throw "Update to $target failed ($why). The game was put back to $from."
+    }
+
+    # Keep the updater itself current.
+    $newUpdater = Join-Path $x 'updater\Update-LoGD.ps1'
+    if ($PSCommandPath -and (Test-Path $newUpdater)) { Copy-Item $newUpdater $PSCommandPath -Force }
+
+    Remove-Item $WorkDir -Recurse -Force -ErrorAction SilentlyContinue
+    $script:config.failedVersion = ''
+    $script:status.state = ''
+    $script:status.lastResult = "Updated $from -> $target"
+    Add-History "Updated $from -> $target ($Why)"
+}
+
+function Invoke-Rollback([string]$Why) {
+    if (-not (Test-Path (Join-Path $BackupDir 'common.php'))) { throw 'There is no previous version to go back to.' }
+    $from = Get-InstalledVersion $Game
+    $to = Get-InstalledVersion $BackupDir
+    $script:status.state = "Going back to $to..."; Save-Status
+    Restore-Backup
+    if (-not (Test-Game)) { Write-Log 'Warning: the game did not answer normally after going back.' }
+    Remove-Item $BackupDir -Recurse -Force -ErrorAction SilentlyContinue   # one step back only
+    $script:status.state = ''
+    $script:status.lastResult = "Went back $from -> $to"
+    Add-History "Went back $from -> $to ($Why)"
+}
+
+# ---------------------------------------------------------------------------
+# Main
+# ---------------------------------------------------------------------------
+$mutex = New-Object Threading.Mutex($false, 'Global\LoGDUpdater')
+if (-not $mutex.WaitOne(0)) { exit 0 }   # another run is busy
+try {
+    foreach ($d in $UpdDir, $Private) { if (-not (Test-Path $d)) { New-Item -ItemType Directory -Path $d -Force | Out-Null } }
+
+    # 1. Requests from the game's page, oldest first (each read once, then removed).
+    #    Switches and checks are all applied; of update/rollback, the last one wins.
+    $action = ''; $by = ''
+    Get-ChildItem -Path $UpdDir -Filter 'request*.json' -File | Sort-Object Name | ForEach-Object {
+        $req = Read-Json $_.FullName
+        Remove-Item $_.FullName -Force -ErrorAction SilentlyContinue
+        if (-not $req) { return }
+        $a = [string]$req.action
+        $who = if ($req.by) { "by $([string]$req.by -replace '[^\w .-]', '')" } else { '' }
+        switch ($a) {
+            'auto' {
+                $config.auto = [bool]$req.on
+                Add-History ("Nightly updates turned " + $(if ($config.auto) { 'on' } else { 'off' }) + " $who")
+            }
+            'check' { if (-not $action) { $action = 'check' } }
+            { $_ -in 'update', 'rollback' } { $action = $a; $by = $who }
+            default { Write-Log "Ignored unknown request '$a'" }
+        }
+    }
+
+    # 2. Check GitHub when asked, or every 6 hours.
+    $last = $null
+    if ($status.checkedAt) { try { $last = [datetime]::ParseExact($status.checkedAt, 'yyyy-MM-dd HH:mm', $null) } catch { } }
+    if ($CheckNow -or $action -in 'check', 'update' -or -not $last -or ((Get-Date) - $last) -gt $CheckEvery) {
+        Update-Check
+    }
+    Save-Status
+
+    # 3. Update, rollback, or a nightly update.
+    try {
+        if ($action -eq 'update') {
+            if ($status.available) { Install-Update "asked $by" } else { $status.lastResult = 'Already up to date.' }
+        } elseif ($action -eq 'rollback') {
+            Invoke-Rollback "asked $by"
+        } elseif ($config.auto -and $status.available -and (Get-Date).Hour -ge 3 -and (Get-Date).Hour -lt 5 `
+                -and $config.failedVersion -ne $status.latest -and $config.lastAutoTry -ne (Get-Date).ToString('yyyy-MM-dd')) {
+            $config.lastAutoTry = (Get-Date).ToString('yyyy-MM-dd')
+            Install-Update 'nightly update'
+        }
+    } catch {
+        $status.state = ''
+        $status.error = $_.Exception.Message
+        $status.lastResult = $_.Exception.Message
+        Add-History $_.Exception.Message
+    }
+
+    Save-Status
+    Write-JsonFile $ConfigFile $config
+} catch {
+    try { Write-Log "Updater error: $($_.Exception.Message)" } catch { }
+    exit 1
+} finally {
+    $mutex.ReleaseMutex()
+    $mutex.Dispose()
+}
