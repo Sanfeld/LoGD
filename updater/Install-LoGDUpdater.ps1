@@ -80,7 +80,7 @@ if (Test-Path $module) {
 
 # 5. First check.
 & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $script -Root $Root -AppPool $AppPool -PhpExe $PhpExe -CheckNow
-$status = Get-Content -Raw (Join-Path $shared 'status.json') | ConvertFrom-Json
+$status = Get-Content -Raw -Encoding UTF8 (Join-Path $shared 'status.json') | ConvertFrom-Json
 Write-Host ''
 Write-Host "Installed version : $(if ($status.current) { $status.current } else { 'unknown (no LOTGD_VERSION yet)' })"
 Write-Host "Latest on GitHub  : $(if ($status.latest) { $status.latest } else { '-' })"

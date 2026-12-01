@@ -54,14 +54,16 @@ function Write-Log([string]$Text) {
     $line = '{0:yyyy-MM-dd HH:mm:ss}  {1}' -f (Get-Date), $Text
     Add-Content -Path $LogFile -Value $line -Encoding UTF8
     if ((Get-Item $LogFile).Length -gt 1MB) {
-        $keep = Get-Content $LogFile -Tail 2000
+        $keep = Get-Content $LogFile -Tail 2000 -Encoding UTF8
         Set-Content -Path $LogFile -Value $keep -Encoding UTF8
     }
 }
 
 function Read-Json([string]$Path) {
     if (-not (Test-Path $Path)) { return $null }
-    try { return (Get-Content -Raw -Path $Path) | ConvertFrom-Json } catch { return $null }
+    # -Encoding UTF8: Windows PowerShell 5.1 would otherwise read the file as
+    # Windows-1252 and garble any non-ASCII text a little more on every run.
+    try { return (Get-Content -Raw -Encoding UTF8 -Path $Path) | ConvertFrom-Json } catch { return $null }
 }
 
 function Write-JsonFile([string]$Path, $Object) {
@@ -122,10 +124,14 @@ if ($old) {
     foreach ($k in 'latest', 'notes', 'zipUrl', 'shaUrl', 'checkedAt', 'error', 'lastResult') {
         if ($null -ne $old.$k) { $status[$k] = [string]$old.$k }
     }
+    if ($status.notes.Length -gt 4000) { $status.notes = $status.notes.Substring(0, 4000) + ' ...' }
+    # Notes garbled by version 2026.12.1 of this script (read as Windows-1252): fetch them again.
+    if ($status.notes -match '\u00C3[\u0080-\u00FF\u0192\u2020-\u203A]') { $status.notes = ''; $status.checkedAt = '' }
     if ($old.history) { $status.history = @($old.history) }
 }
 
 function Save-Status {
+    if ($script:status.notes.Length -gt 4000) { $script:status.notes = $script:status.notes.Substring(0, 4000) + ' ...' }
     $script:status.current = Get-InstalledVersion $Game
     $script:status.previous = Get-InstalledVersion $BackupDir
     $script:status.canRollback = (Test-Path (Join-Path $BackupDir 'common.php'))
