@@ -99,6 +99,10 @@
         return true;
     }
 
+    function isLogout(it) {
+        return it.q.get('op') === 'logout' || /^log ?out$/i.test(it.label);
+    }
+
     function isStaff(it) {
         return /superuser|grotto/i.test(it.heading) || /^superuser\b|\bsuperuser entry\b|grotto/i.test(it.label);
     }
@@ -112,6 +116,9 @@
         var plain = !it.q.get('op');
         if (it.page === 'village.php' && plain) { return { it: it, label: 'Village', icon: 'village', kind: 'back' }; }
         if (it.page === 'forest.php' && plain) { return { it: it, label: 'Forest', icon: 'forest', kind: 'back' }; }
+        if (it.page === 'news.php') { return { it: it, label: 'News', icon: 'back', kind: 'back' }; }
+        if (it.page === 'graveyard.php' && plain) { return { it: it, label: 'Graveyard', icon: 'back', kind: 'back' }; }
+        if (it.page === 'shades.php' && plain) { return { it: it, label: 'Shades', icon: 'back', kind: 'back' }; }
         return { it: it, label: 'Back', icon: 'back', kind: 'back' };
     }
 
@@ -123,9 +130,11 @@
             return (x.page === 'village.php' ? 0 : 1) - (y.page === 'village.php' ? 0 : 1);
         }).forEach(function (it) {
             var id = it.page + (it.q.get('op') ? '?' + it.q.get('op') : '');
-            if (out.length >= 2 || seen[id] || it.key === cur.key) { return; }
+            if (out.length >= 2 || seen[id] || it.key === cur.key || isLogout(it)) { return; }
+            var b = backButton(it);
+            if (out.some(function (o) { return o.label === b.label; })) { return; }
             seen[id] = true;
-            out.push(backButton(it));
+            out.push(b);
         });
         return out;
     }
@@ -275,6 +284,24 @@
         return { mode: 'train', hp: true, buttons: buttons.concat(backs(items, cur)) };
     }
 
+    /* The Land of the Shades, where dead characters wait for a new day. */
+    function shadesPlan(items, cur) {
+        if (cur.page !== 'shades.php') { return null; }
+        var buttons = [];
+        var grave = byHref(items, 'graveyard.php', '');
+        if (grave) { buttons.push({ it: grave, label: 'Graveyard', icon: 'fight', kind: 'primary' }); }
+        var haunt = find(items, function (it) { return /haunt/i.test(it.label); });
+        if (haunt) { buttons.push({ it: haunt, label: 'Haunt', kind: 'action' }); }
+        var more = items.filter(function (it) {
+            return it !== grave && it !== haunt && it.page !== 'news.php' && !isLogout(it) && !isStaff(it) &&
+                !/^(other|forums?)$/i.test(it.heading) && !/^https?:/i.test(it.a.getAttribute('href'));
+        });
+        if (more.length) { buttons.push({ sheet: more, label: 'More', title: 'Land of the Shades', icon: 'more', kind: 'quiet' }); }
+        var news = byHref(items, 'news.php');
+        if (news) { buttons.push(backButton(news)); }
+        return { mode: 'shades', buttons: buttons };
+    }
+
     function loadPins() {
         try { return JSON.parse(window.localStorage.getItem(PIN_KEY) || '[]'); } catch (e) { return []; }
     }
@@ -318,7 +345,7 @@
         if (!local.length) {
             /* Nothing of the page's own: use its action sections instead (the inn's "Things to do"). */
             local = items.filter(function (it) {
-                return !isBack(it) && !isStaff(it) && it.heading && !/^(navigation|travel|other|info|the fields|city gates)$/i.test(it.heading);
+                return !isBack(it) && !isStaff(it) && !isLogout(it) && it.heading && !/^(navigation|travel|other|info|the fields|city gates)$/i.test(it.heading);
             });
         }
         if (!local.length) { return null; }
@@ -330,7 +357,7 @@
         var fight = fightPlan(items);
         if (fight) { return fight; }
         if (ADMIN.test(cur.page)) { return null; }
-        return forestPlan(items) || healerPlan(items, cur) || villagePlan(items, cur) || bankPlan(items, cur) ||
+        return forestPlan(items) || shadesPlan(items, cur) || healerPlan(items, cur) || villagePlan(items, cur) || bankPlan(items, cur) ||
             trainPlan(items, cur) || shopPlan(items, cur) || genericPlan(items, cur);
     }
 

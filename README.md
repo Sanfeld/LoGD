@@ -28,9 +28,10 @@ the classic browser RPG from 2002. It is brought up to date and running at
 2. [What changed](#what-changed)
 3. [How we built the mobile app](#how-we-built-the-mobile-app)
 4. [What's where](#whats-where)
-5. [Installing](#installing)
-6. [Known limits](#known-limits)
-7. [License](#license)
+5. [Updating the game](#updating-the-game)
+6. [Installing](#installing)
+7. [Known limits](#known-limits)
+8. [License](#license)
 
 ---
 
@@ -104,7 +105,7 @@ Player ──HTTPS──▶ Cloudflare ──tunnel (outbound from the server)�
 
 ### In the game itself
 
-Only two NB-Core files are changed. Both changes are small and marked in the
+Only three NB-Core files are changed. All three changes are small and marked in the
 code:
 
 * **`src/Lotgd/Entity/Account.php`:** old modules often store numbers in fields
@@ -112,6 +113,11 @@ code:
   property … of type string". Those values are now converted to text when the
   character is saved. This one line fixes the Old Man's games, the Dark Horse
   Tavern games and every other module that does this.
+* **`src/Lotgd/Pvp.php`:** a character killed in PvP was marked dead but kept
+  their hit points. Every page decides "alive" from hit points above 0, so on
+  their next login the loser was brought back to life in the middle of their
+  death: they skipped the Shades and got broken navigation. The loser's hit
+  points now go to 0 as well.
 * **`modules/darkhorse.php`:** the old man in the Dark Horse Tavern offered to
   play even when no game module was active, because he counted the "Return"
   link as a game. He now only asks when a game is really there.
@@ -222,6 +228,7 @@ rebuilt step by step, using it and fixing what got in the way:
      Challenge.
    * **Shops:** Buy opens a list of the wares, with each item's stats and price.
    * **Village:** your pinned places.
+   * **Land of the Shades** (when dead): Graveyard · Haunt · More · News.
    * **Any other page:** its own choices, More, and a way back.
 
    The buttons don't reimplement anything. `dock.js` reads the page's own menu
@@ -275,12 +282,34 @@ Several real bugs were found this way:
 | [`SETUP.md`](SETUP.md) | Step-by-step install: setup script, web installer, tunnel, lock-down |
 | `Setup-LoGD.ps1` | Installs IIS, PHP, MariaDB, the site, the cron task and cloudflared |
 | `support/` | `cloudflare-real-ip.php`: the real player IP behind the tunnel |
-| `game/` | The game (NB-Core) with the Noir Dragon skin and the two fixes, ready to deploy (dependencies included in `vendor/`) |
+| `game/` | The game (NB-Core) with the Noir Dragon skin and the three fixes, ready to deploy (dependencies included in `vendor/`) |
 | `game/templates_twig/noir_dragon/` | The Noir Dragon skin and phone app |
 | [`legacy-modules/`](legacy-modules/README.md) | The 614 converted modules, `Install-LegacyModules.ps1` and the `legacy-modules` command-line tool |
+| [`updater/`](updater/README.md) | The LoGD Updater: installs new releases when asked on the Game updates page |
+| `game/modules/gameupdate.php` | The **Game updates** page in the Superuser Grotto |
+| `VERSION`, `CHANGELOG.md` | The version number and release notes; changing `VERSION` on `master` publishes a release |
 | `tools/Set-LoGDSecurity.ps1` | Turns on HSTS and proxy trust |
 | `tools/Install-PhpMyAdmin.ps1` | Optional: phpMyAdmin on `http://127.0.0.1:8081`, reachable only on the server itself |
 | [`tools/module-fixers/`](tools/module-fixers/README.md) | The scripts that converted the old modules, for converting more |
+
+## Updating the game
+
+New versions are published as **GitHub releases** of this repository, with a
+version number in `VERSION` and notes in [`CHANGELOG.md`](CHANGELOG.md). On
+the server, the game's **Superuser Grotto → Game updates** page shows when a
+new version is out. One tap installs it:
+
+* the files are checked against the release's checksum;
+* the current version is kept so you can go back;
+* the database is updated;
+* the update is undone by itself if the game doesn't come back up.
+
+Nightly updates are optional and start switched off.
+
+The game can't change its own files, so a small Windows task, the
+**LoGD Updater**, does the installing. The page only leaves it requests. See
+[`updater/README.md`](updater/README.md) for how it works and the one-time
+setup.
 
 ## Installing
 
@@ -303,8 +332,8 @@ server's data folder: they hold the database passwords.
   has.
 * **Untested branches:** an automated walk can't reach every rare branch of 600
   modules. Report a module error with the file and line from the error page.
-* **NB-Core updates:** if NB-Core is updated, re-apply the two changes in
-  `Account.php` and `darkhorse.php`.
+* **NB-Core updates:** if NB-Core is updated, re-apply the three changes in
+  `Account.php`, `Pvp.php` and `darkhorse.php`.
 
 ## License
 

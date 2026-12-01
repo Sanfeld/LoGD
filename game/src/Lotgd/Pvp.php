@@ -204,6 +204,10 @@ class Pvp
 
         $sql = 'UPDATE ' . Database::prefix('accounts')
             . ' SET alive = 0, '
+            // Hit points must go to 0 too: every page sets alive from
+            // hitpoints > 0, so without this the loser comes back to life on
+            // their next page, outside the Shades and with broken navigation.
+            . 'hitpoints = 0, '
             . 'goldinbank = (goldinbank + IF(gold < :creaturegold_for_bank, gold - :creaturegold_for_delta, 0)), '
             . 'gold = IF(gold < :creaturegold_for_gold, 0, gold - :creaturegold_for_subtract), '
             . 'experience = IF(experience >= :lostexp_for_check, experience - :lostexp_for_subtract, 0), '
