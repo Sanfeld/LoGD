@@ -54,17 +54,27 @@ class Redirect
 
         Accounts::saveUser();
         $host = PhpGenericEnvironment::getServer('HTTP_HOST');
-        $http = PhpGenericEnvironment::getServer('SERVER_PORT') == 443 ? 'https' : 'http';
         $uri = rtrim(dirname(PhpGenericEnvironment::getServer('PHP_SELF')), '/\\');
         // One header value for both ways out: no line break can end it early.
         $target = str_replace(["\r", "\n"], '', $location);
+        // A path, not a full address: the browser keeps the scheme and host it
+        // is already on. Guessing https from SERVER_PORT == 443 sent players
+        // behind a proxy or tunnel (HTTPS on another port) to http://, which an
+        // installed phone app treats as outside the app: the redirect never
+        // happened and the player saw "Whoops, your navigation is broken".
+        $http = PhpGenericEnvironment::getServer('HTTPS');
+        $http = ($http !== null && $http !== '' && strtolower((string) $http) !== 'off') ? 'https' : 'http';
         if (PartialMode::isActive()) {
             // The client would follow a Location inside its request and swap
             // the target page into a region. A redirect is a real page change.
             PartialMode::sendHeader('HX-Redirect: ' . $target);
             exit();
         }
-        header("Location: $http://$host$uri/$target");
+        if (preg_match('#^[a-z][a-z0-9+.-]*://#i', $target) === 1) {
+            header("Location: $target");
+        } else {
+            header('Location: ' . $uri . '/' . ltrim($target, '/'));
+        }
 
     //fall through if this does not work!
         $session['debug'] .= "Redirected on '$host' with protocol '$http' to uri '$uri' to location '$location' from location '$requestUri'.<br/><br/>Reasion if given:<br/>  $reason<br>";

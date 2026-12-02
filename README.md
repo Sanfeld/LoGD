@@ -105,7 +105,7 @@ Player ──HTTPS──▶ Cloudflare ──tunnel (outbound from the server)�
 
 ### In the game itself
 
-Only three NB-Core files are changed. All three changes are small and marked in the
+Only four NB-Core files are changed. All four changes are small and marked in the
 code:
 
 * **`src/Lotgd/Entity/Account.php`:** old modules often store numbers in fields
@@ -118,6 +118,10 @@ code:
   their next login the loser was brought back to life in the middle of their
   death: they skipped the Shades and got broken navigation. The loser's hit
   points now go to 0 as well.
+* **`src/Lotgd/Redirect.php`:** redirects guessed `https` only on port 443.
+  Behind the tunnel (port 8443) they pointed to `http://`, and the installed
+  phone app left players on a "Whoops, your navigation is broken" page.
+  Redirects now send only the path, so the browser keeps its https address.
 * **`modules/darkhorse.php`:** the old man in the Dark Horse Tavern offered to
   play even when no game module was active, because he counted the "Return"
   link as a game. He now only asks when a game is really there.
@@ -282,7 +286,7 @@ Several real bugs were found this way:
 | [`SETUP.md`](SETUP.md) | Step-by-step install: setup script, web installer, tunnel, lock-down |
 | `Setup-LoGD.ps1` | Installs IIS, PHP, MariaDB, the site, the cron task and cloudflared |
 | `support/` | `cloudflare-real-ip.php`: the real player IP behind the tunnel |
-| `game/` | The game (NB-Core) with the Noir Dragon skin and the three fixes, ready to deploy (dependencies included in `vendor/`) |
+| `game/` | The game (NB-Core) with the Noir Dragon skin and the four fixes, ready to deploy (dependencies included in `vendor/`) |
 | `game/templates_twig/noir_dragon/` | The Noir Dragon skin and phone app |
 | `game/templates_twig/*_dragon/` | Its seven colour versions (Crimson, Amethyst, Sandstone, Bloodmoon, Shadow, Frost, Ember), built by `tools/skin-variants/build.py` |
 | [`legacy-modules/`](legacy-modules/README.md) | The 614 converted modules, `Install-LegacyModules.ps1` and the `legacy-modules` command-line tool |
@@ -333,8 +337,8 @@ server's data folder: they hold the database passwords.
   has.
 * **Untested branches:** an automated walk can't reach every rare branch of 600
   modules. Report a module error with the file and line from the error page.
-* **NB-Core updates:** if NB-Core is updated, re-apply the three changes in
-  `Account.php`, `Pvp.php` and `darkhorse.php`.
+* **NB-Core updates:** if NB-Core is updated, re-apply the four changes in
+  `Account.php`, `Pvp.php`, `Redirect.php` and `darkhorse.php`.
 
 ## License
 
