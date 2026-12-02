@@ -39,6 +39,8 @@ class Nav
     /** @var array<string, NavigationSection> */
     private static array $sections = [];
     private static ?NavigationSubSection $currentSubSection = null;
+    /** @var array<string,bool> Section keys shown last, in the order pinned. */
+    private static array $pinnedLast = [];
     private static array $navschema = [];
     private static bool $block_new_navs = false;
     /** @var array<string,bool> */
@@ -533,6 +535,7 @@ class Nav
         if ($sectionOrder !== 'off' || $subOrder !== 'off' || $itemOrder !== 'off') {
             self::navSort($sectionOrder, $subOrder, $itemOrder);
         }
+        self::movePinnedLast();
         foreach (self::$sections as $key => $section) {
             $tkey = $key;
             $navbanner = '';
@@ -990,6 +993,7 @@ class Nav
     {
         self::clearNav();
         self::$sections = [];
+        self::$pinnedLast = [];
         self::$currentSubSection = null;
         self::$navschema = [];
         self::$block_new_navs = false;
@@ -1002,7 +1006,33 @@ class Nav
     }
 
     /**
+     * Keep a menu section at the bottom of the menu, after any sorting.
+     *
+     * @param string $headline The section's headline, as passed to addHeader()
+     */
+    public static function pinLast(string $headline): void
+    {
+        self::$pinnedLast[$headline] = true;
+    }
+
+    /** Move the pinned sections to the end, in the order they were pinned. */
+    private static function movePinnedLast(): void
+    {
+        foreach (array_keys(self::$pinnedLast) as $key) {
+            if (isset(self::$sections[$key])) {
+                $section = self::$sections[$key];
+                unset(self::$sections[$key]);
+                self::$sections[$key] = $section;
+            }
+        }
+    }
+
+    /**
      * Sort navigation entries alphabetically.
+     *
+     * Natural and case-insensitive: "Level 2" comes before "Level 10", and
+     * "armour" sorts with "Armour", not after every capital letter. Hotkey
+     * prefixes ("G?") and colour codes are ignored.
      *
      * @param string $sectionOrder Order for section headlines (asc, desc or off)
      * @param string $subOrder     Order for sub-headlines (asc, desc or off)
@@ -1074,7 +1104,7 @@ class Nav
         }
         $a = substr($a, $pos + 1);
         $b = substr($b, $pos2 + 1);
-        return strcmp($a, $b);
+        return strnatcasecmp(trim($a), trim($b));
     }
 
     protected static function navASortItem(NavigationItem $a, NavigationItem $b): int
@@ -1099,7 +1129,7 @@ class Nav
         }
         $ta = substr($ta, $posA + 1);
         $tb = substr($tb, $posB + 1);
-        return strcmp($ta, $tb);
+        return strnatcasecmp(trim($ta), trim($tb));
     }
 
     protected static function navASortSection(NavigationSection $a, NavigationSection $b): int
@@ -1124,7 +1154,7 @@ class Nav
         }
         $ta = substr($ta, $posA + 1);
         $tb = substr($tb, $posB + 1);
-        return strcmp($ta, $tb);
+        return strnatcasecmp(trim($ta), trim($tb));
     }
 
     protected static function navASortSub(NavigationSubSection $a, NavigationSubSection $b): int
@@ -1149,7 +1179,7 @@ class Nav
         }
         $ta = substr($ta, $posA + 1);
         $tb = substr($tb, $posB + 1);
-        return strcmp($ta, $tb);
+        return strnatcasecmp(trim($ta), trim($tb));
     }
 
     /**

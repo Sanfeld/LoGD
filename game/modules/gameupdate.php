@@ -19,6 +19,7 @@ declare(strict_types=1);
  * the module settings.
  */
 
+use Lotgd\Nav;
 use Lotgd\SuAccess;
 use Lotgd\Nav\SuperuserNav;
 
@@ -107,14 +108,38 @@ function gameupdate_dohook(string $hookname, array $args): array
 {
     global $session;
     if ($hookname === 'superuser' && ($session['user']['superuser'] & SU_MEGAUSER)) {
+        // Its own menu, always at the bottom of the Grotto menu, and the same
+        // buttons in a card on the Grotto page (one tap away on a phone).
         $status = gameupdate_status();
-        $label = 'Game updates';
-        if ($status && !empty($status['available'])) {
-            $label = 'Game updates (' . $status['latest'] . ' available)';
-            output("`n`^A new version of the game is available: `@%s`^. See `&Game updates`^ in the menu.`0`n", $status['latest']);
+        $self = 'runmodule.php?module=gameupdate';
+        addnav('Game updates');
+        Nav::pinLast('Game updates');
+        $buttons = [];
+        $line = 'Installed: <b>' . gameupdate_h(($status['current'] ?? '') !== '' ? $status['current'] : 'unknown') . '</b>';
+        if ($status === null) {
+            $line = 'The LoGD Updater has not reported in yet.';
+        } elseif (!empty($status['state'])) {
+            $line .= ' · <b>Working:</b> ' . gameupdate_h($status['state']);
+        } elseif (!empty($status['available'])) {
+            $line .= ' · <b>' . gameupdate_h($status['latest']) . ' is available</b>';
+            addnav('Update to ' . $status['latest'], $self . '&op=update');
+            $buttons[] = ['Update to ' . $status['latest'], $self . '&op=update', ''];
+        } else {
+            $line .= ' · up to date';
         }
-        addnav('Mechanics');
-        addnav($label, 'runmodule.php?module=gameupdate');
+        addnav('Check for updates', $self . '&op=check');
+        addnav('Game updates page', $self);
+        $buttons[] = ['Check for updates', $self . '&op=check', 'gameupdate-quiet'];
+        $buttons[] = ['Details', $self, 'gameupdate-quiet'];
+        rawoutput('<div class="gameupdate-card">'
+            . '<div class="gameupdate-title">Game updates</div>'
+            . '<div class="gameupdate-line">' . $line . '</div>'
+            . '<div class="gameupdate-buttons">');
+        foreach ($buttons as [$text, $link, $class]) {
+            rawoutput('<a class="button ' . $class . '" href="'
+                . gameupdate_h(appendcount($link)) . '">' . gameupdate_h($text) . '</a>');
+        }
+        rawoutput('</div></div>');
     }
     return $args;
 }
@@ -128,6 +153,7 @@ function gameupdate_run(): void
     page_header('Game updates');
     SuperuserNav::render();
     addnav('Game updates');
+    Nav::pinLast('Game updates');
     addnav('Refresh', $self);
 
     $status = gameupdate_status();
@@ -229,7 +255,8 @@ function gameupdate_run(): void
         rawoutput('</ul>');
     }
 
-    addnav('Check for updates now', $self . '&op=check');
+    addnav('Game updates');
+    addnav('Check for updates', $self . '&op=check');
     if (!empty($status['auto'])) {
         addnav('Turn nightly updates off', $self . '&op=auto&on=0');
     } else {

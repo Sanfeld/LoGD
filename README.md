@@ -105,7 +105,7 @@ Player ──HTTPS──▶ Cloudflare ──tunnel (outbound from the server)�
 
 ### In the game itself
 
-Only seven NB-Core files are changed (and the old skins removed). All seven changes are small and marked in the
+Only eight NB-Core files are changed (and the old skins removed). All eight changes are small and marked in the
 code:
 
 * **`src/Lotgd/Entity/Account.php`:** old modules often store numbers in fields
@@ -132,6 +132,9 @@ code:
 * **`creatures.php`:** the Creature Editor's list was a twelve-column table,
   unusable on a phone. Each creature is now a card (with Edit and Delete), and
   the search box no longer pops up the phone's keyboard.
+* **`src/Lotgd/Nav.php`:** menus sort naturally and ignoring capitals
+  ("Level 2" before "Level 10"), and a menu can be pinned to the bottom
+  (`Nav::pinLast()`), which Game updates uses.
 
 Everything else is new and sits beside the game: the skin, the scripts, and the
 compatibility layer for old modules.
@@ -320,8 +323,9 @@ Several real bugs were found this way:
 
 New versions are published as **GitHub releases** of this repository, with a
 version number in `VERSION` and notes in [`CHANGELOG.md`](CHANGELOG.md). On
-the server, the game's **Superuser Grotto → Game updates** page shows when a
-new version is out. One tap installs it:
+the server, the **Superuser Grotto** shows a Game updates card (and a Game
+updates menu at the bottom of its menu) with **Check for updates** and, when a
+new version is out, **Update to …**. One tap installs it:
 
 * the files are checked against the release's checksum;
 * the current version is kept so you can go back;
@@ -356,9 +360,10 @@ server's data folder: they hold the database passwords.
   has.
 * **Untested branches:** an automated walk can't reach every rare branch of 600
   modules. Report a module error with the file and line from the error page.
-* **NB-Core updates:** if NB-Core is updated, re-apply the seven changes in
+* **NB-Core updates:** if NB-Core is updated, re-apply the eight changes in
   `Account.php`, `Pvp.php`, `Redirect.php`, `prefs.php`, `constants.php`,
-  `darkhorse.php` and `creatures.php`, and remove the old skins again.
+  `darkhorse.php`, `creatures.php` and `src/Lotgd/Nav.php`, and remove the
+  old skins again.
 
 ## License
 

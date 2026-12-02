@@ -4,6 +4,20 @@ Each version here is published as a GitHub release when `VERSION` changes on
 `master`. The server's LoGD Updater installs it from the game's
 **Superuser Grotto → Game updates** page.
 
+## 2026.12.11
+
+- **Game updates are one tap away.** The Superuser Grotto shows a Game updates
+  card with the installed version and **Check for updates**, **Update to …**
+  (when a new version is out) and **Details**. The same buttons are in their
+  own **Game updates** menu, always at the bottom of the Grotto menu.
+- **Sorted Grotto menus.** A new module, **Sorted Grotto menus** (Manage
+  Modules → Administrative), sorts the menus of the Grotto and every admin page
+  (creature editor, player editor, module manager...) alphabetically: the
+  headings and the links under them. Its settings can switch either off.
+  Players' pages are not changed.
+- Menu sorting (also the players' own Preferences option) now ignores
+  capitals and puts numbers in order: "Level 2" before "Level 10".
+
 ## 2026.12.10
 
 - **Five more nuclear-history forest events**, joining Chernobyl from
