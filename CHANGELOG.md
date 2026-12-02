@@ -4,6 +4,18 @@ Each version here is published as a GitHub release when `VERSION` changes on
 `master`. The server's LoGD Updater installs it from the game's
 **Superuser Grotto → Game updates** page.
 
+## 2026.12.7
+
+- **Install the app from the game.** The login page and the village show a
+  "Play Green Dragon as an app" card when the game isn't installed yet:
+  - **Chrome, Edge, Samsung Internet** (Android and computers): an
+    **Install** button that opens the browser's own install question;
+  - **iPhone / iPad:** the three steps (Share → Add to Home Screen → Add);
+  - **Firefox on Android:** menu → Install.
+
+  "Not now" hides it for 30 days, and it is never shown inside the installed
+  app. **Install the app** is also at the bottom of the Travel menu.
+
 ## 2026.12.6
 
 - **Swipe back on phones.** The Android back gesture (or back button) now

@@ -1502,3 +1502,55 @@ a.thot {
     transition: opacity 160ms ease, transform 160ms ease;
 }
 .nd-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+/* "Play Green Dragon as an app" card and Travel menu entry */
+.nd-install {
+    margin: 0 0 1rem;
+    padding: 14px 16px;
+    border-radius: 18px;
+    border: 1px solid rgba(var(--nd-accent-rgb), 0.35);
+    background: linear-gradient(160deg, rgba(var(--nd-accent-rgb), 0.12), rgba(var(--nd-glass-rgb), 0.7));
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+.nd-install__head { display: flex; gap: 12px; align-items: center; }
+.nd-install__icon { flex: none; border-radius: 12px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4); }
+.nd-install__title { font-family: var(--nd-display); font-weight: 700; color: var(--nd-gold); letter-spacing: 0.04em; }
+.nd-install__text { color: var(--nd-text-dim); font-size: 0.92rem; }
+.nd-install__steps { margin: 12px 0 0; padding-left: 1.3rem; color: var(--nd-text); line-height: 1.6; }
+.nd-install__glyph { width: 20px; height: 20px; vertical-align: -4px; color: var(--nd-emerald-hi); }
+.nd-install__actions { display: flex; gap: 8px; margin-top: 12px; }
+.nd-install__go {
+    flex: 1;
+    min-height: 46px;
+    border: 0;
+    border-radius: 12px;
+    background: linear-gradient(180deg, var(--nd-emerald-hi), var(--nd-emerald));
+    color: var(--nd-on-accent);
+    font-family: var(--nd-display);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+.nd-install__later {
+    min-height: 46px;
+    padding: 0 18px;
+    border: 1px solid var(--nd-glass-border-hi);
+    border-radius: 12px;
+    background: none;
+    color: var(--nd-text-dim);
+}
+.nd-install-entry {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 46px;
+    margin-top: 12px;
+    padding: 0 14px;
+    border: 1px solid rgba(var(--nd-accent-rgb), 0.35);
+    border-radius: 12px;
+    background: rgba(var(--nd-accent-rgb), 0.08);
+    color: var(--nd-emerald-hi);
+    font-size: 0.95rem;
+}
+.nd-install-entry svg { width: 20px; height: 20px; }

@@ -196,6 +196,11 @@ Android app would just wrap the same pages and need its own updates. We built
 a **Progressive Web App** instead. It is the game's own skin, made installable,
 so every improvement reaches phones the moment the server has it.
 
+The game offers it itself: the login page and the village show a "Play Green
+Dragon as an app" card with an **Install** button in Chrome, Edge and Samsung
+Internet, and the Share → Add to Home Screen steps on iPhones and iPads.
+Players only need the address.
+
 On Android (tested on a Pixel), Chrome offers **Install**. The game then opens
 from a home-screen icon, full screen and without the browser bar, like any
 other app.
