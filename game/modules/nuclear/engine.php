@@ -19,7 +19,10 @@ declare(strict_types=1);
  *  - optional aftermath stages add honour, which sets the penalty and news;
  *  - a debrief page compares each choice with what really happened.
  *
- * Only one of these events can happen to a player per game day.
+ * How many of these a player can have per game day is set in the
+ * "Nuclear events: daily limit" module (nuclearevents.php; 1 if it isn't
+ * active). Each event happens at most once a day. A new event must be added
+ * to NUCLEAR_EVENTS so it counts towards the limit.
  */
 
 use Lotgd\Random;
@@ -64,14 +67,30 @@ function nuclear_install(string $module): bool
     return true;
 }
 
-/** 0 if the player has had a nuclear event today or is too low; else the chance. */
+/** How many nuclear events a player may have per game day. */
+function nuclear_perday(): int
+{
+    if (!is_module_active('nuclearevents')) {
+        return 1;
+    }
+    return max(0, (int) get_module_setting('perday', 'nuclearevents'));
+}
+
+/** 0 if this event was seen today, the daily limit is reached or the player is too low; else the chance. */
 function nuclear_chance(string $module): int
 {
     global $session;
+    if ((int) get_module_pref('seen', $module) === 1) {
+        return 0;
+    }
+    $today = 0;
     foreach (NUCLEAR_EVENTS as $m) {
         if (is_module_active($m) && (int) get_module_pref('seen', $m) === 1) {
-            return 0;
+            $today++;
         }
+    }
+    if ($today >= nuclear_perday()) {
+        return 0;
     }
     if ((int) $session['user']['level'] < (int) get_module_setting('minlevel', $module)) {
         return 0;

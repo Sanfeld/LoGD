@@ -28,9 +28,12 @@ Each version here is published as a GitHub release when `VERSION` changes on
   run), gems, gold, experience and the Daily News. A disaster kills (except
   Three Mile Island); the last choices decide how much you lose and what the
   news says. **"What really happened?"** compares each choice with history.
-  Only one of these can happen to a player per game day, from level 3.
-  Activate them under **Manage Modules → Forest Specials**; each has settings
-  for how often it appears, the lowest level and how much risk it tolerates.
+  They appear from level 3, and each at most once per game day. Activate
+  them under **Manage Modules → Forest Specials**; each has settings for how
+  often it appears, the lowest level and how much risk it tolerates.
+  - **Nuclear events: daily limit** (also under Forest Specials) sets how
+    many of them a player can get per game day: 1 by default, 0 turns them
+    all off. Events added later count towards the same limit.
 - **Creature Editor on a phone.** The creature list is now a set of cards
   (on a computer too), and every settings form in the game (creatures,
   mounts, module settings) puts the label above a full-width field on a phone.
