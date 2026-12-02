@@ -250,12 +250,12 @@ if ($op == "" || $op == "search") {
     $result = $conn->executeQuery($sql, $params, $types);
     // Search form
     $search = Translator::translateInline("Search");
-    $output->rawOutput("<form action='creatures.php?op=search' method='POST'>");
+    $output->rawOutput("<form action='creatures.php?op=search' method='POST' class='creature-search'>");
     $output->output("Search by field: ");
-    $output->rawOutput("<input name='q' id='q'>");
+    $output->rawOutput("<input name='q' id='q' type='search'>");
     $output->rawOutput("<input type='submit' class='button' value='$search'>");
     $output->rawOutput("</form>");
-    $output->rawOutput("<script language='JavaScript'>document.getElementById('q').focus();</script>", true);
+    $output->rawOutput("<script>if (window.matchMedia('(min-width: 768px)').matches) { document.getElementById('q').focus(); }</script>", true);
     Nav::add("", "creatures.php?op=search");
 
     Nav::add("Levels");
@@ -287,7 +287,11 @@ if ($op == "" || $op == "search") {
     $confirm = Translator::translateInline("Are you sure you wish to delete this creature?");
     $del = Translator::translateInline("Del");
 
-    $output->rawOutput("<table border=0 cellpadding=2 cellspacing=1 bgcolor='#999999'>");
+    // One row per creature. On a phone the Noir Dragon skin shows each row as
+    // a card, using the data-label of each cell as its caption.
+    $cell = static fn(string $label, string $class = ''): string
+        => "</td><td data-label='" . htmlspecialchars($label, ENT_QUOTES) . "'" . ($class !== '' ? " class='$class'" : '') . '>';
+    $output->rawOutput("<table class='creature-list nd-cardtable' border=0 cellpadding=2 cellspacing=1>");
     $output->rawOutput("<tr class='trhead'>");
     $output->rawOutput("<td>$opshead</td><td>$idhead</td><td>$name</td><td>$cat</td><td>$lev</td><td>$weapon</td><td>$script</td><td>$winmsg</td><td>$diemsg</td><td>$forest_text</td><td>$graveyard_text</td><td>$author</td></tr>");
     Nav::add("", "creatures.php");
@@ -295,7 +299,7 @@ if ($op == "" || $op == "search") {
     while ($row = $result->fetchAssociative()) {
         $i = !$i;
         $output->rawOutput("<tr class='" . ($i ? "trdark" : "trlight") . "'>", true);
-        $output->rawOutput('<td>' . Forms::actionBar([
+        $output->rawOutput("<td class='nd-card-ops'>" . Forms::actionBar([
             [
                 'kind' => 'link',
                 'url' => "creatures.php?op=edit&creatureid={$row['creatureid']}",
@@ -307,33 +311,33 @@ if ($op == "" || $op == "search") {
                 'label' => $del,
                 'confirm' => $confirm,
             ],
-        ], 'action-bar') . '</td><td>');
+        ], 'action-bar') . $cell($idhead, 'nd-card-small'));
         Nav::add("", "creatures.php?op=edit&creatureid={$row['creatureid']}");
         Nav::add("", "creatures.php?op=del&creatureid={$row['creatureid']}&level={$row['creaturelevel']}");
         $output->outputNotl("%s", $row['creatureid']);
-        $output->rawOutput("</td><td>");
+        $output->rawOutput($cell($name, 'nd-card-title'));
         $output->outputNotl("%s", $row['creaturename']);
-        $output->rawOutput("</td><td>");
+        $output->rawOutput($cell($cat, trim((string) $row['creaturecategory']) === '' ? 'nd-card-blank' : ''));
         $output->outputNotl("%s", $row['creaturecategory']);
-        $output->rawOutput("</td><td>");
+        $output->rawOutput($cell($lev));
         $output->outputNotl("%s", $row['creaturelevel']);
-        $output->rawOutput("</td><td>");
+        $output->rawOutput($cell($weapon));
         $output->outputNotl("%s", $row['creatureweapon']);
-        $output->rawOutput("</td><td>");
+        $output->rawOutput($cell($script, 'nd-card-small'));
         if ($row['creatureaiscript'] != '') {
             $output->outputNotl($yes);
         } else {
             $output->outputNotl($no);
         }
-        $output->rawOutput("</td><td>");
+        $output->rawOutput($cell($winmsg, 'nd-card-wide' . (trim((string) $row['creaturewin']) === '' ? ' nd-card-blank' : '')));
         $output->outputNotl("%s", $row['creaturewin']);
-        $output->rawOutput("</td><td>");
+        $output->rawOutput($cell($diemsg, 'nd-card-wide' . (trim((string) $row['creaturelose']) === '' ? ' nd-card-blank' : '')));
         $output->outputNotl("%s", $row['creaturelose']);
-        $output->rawOutput("</td><td>");
+        $output->rawOutput($cell($forest_text, 'nd-card-small'));
         $output->outputNotl("%s", ($row['forest'] ? "Yes" : "No"));
-        $output->rawOutput("</td><td>");
+        $output->rawOutput($cell($graveyard_text, 'nd-card-small'));
         $output->outputNotl("%s", ($row['graveyard'] ? "Yes" : "No"));
-        $output->rawOutput("</td><td>");
+        $output->rawOutput($cell($author, 'nd-card-small' . (trim((string) $row['createdby']) === '' ? ' nd-card-blank' : '')));
         $output->outputNotl("%s", $row['createdby']);
         $output->rawOutput("</td></tr>");
     }

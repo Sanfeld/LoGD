@@ -6,23 +6,34 @@ Each version here is published as a GitHub release when `VERSION` changes on
 
 ## 2026.12.9
 
-- **New forest event: The Sirens of Unit 4.** Sirens wail through the trees;
-  follow them and it is 25 April 1986, and you are the shift supervisor at
-  Chernobyl. Five decisions follow the real ones (the emergency cooling, the
-  delay to the night shift, the power drop, the rod margin, the blocked
-  trips), in dark-humour style, with the options in a different order each
-  time.
-  - **Realistic:** the plant can only be saved during the build-up. Reach the
-    test after too many risky choices and the reactor goes, whatever you press.
-  - **Save it:** permanent extra max hit points (double for a perfect shift),
-    4–8 gems, a pile of gold, a big chunk of experience, and the Daily News.
-  - **Blow it up:** you die. Three aftermath choices (firefighters,
-    evacuating Pripyat, telling Moscow the truth) decide what you lose and
-    what the news says.
-  - **"What really happened?"** compares each of your choices with 1986.
-  - Once per game day, from level 3. Activate it under **Manage Modules →
-    Forest Specials**; its settings change how often it appears, the lowest
-    level and how many risky choices the reactor tolerates.
+- **Six nuclear-history forest events.** Each one puts the player in a real
+  control room at a real moment, with the real decisions, in dark-humour style
+  and with the options in a different order each time. Each is realistic:
+  the disaster can only be prevented in time, and once too many risky choices
+  have been made it happens whatever the player presses.
+  - **The Sirens of Unit 4** (Chernobyl, 1986): the turbine test.
+  - **The Light That Lied** (Three Mile Island, 1979): the relief valve whose
+    lamp said "closed". Losing doesn't kill (nobody died), but it costs all
+    your gold and the rest of the day's forest fights.
+  - **Twenty Minutes in the Dark** (Forsmark, 2006): the voltage spike and
+    the two silent diesels, then how honestly to report it.
+  - **The Wool in the Water** (Barsebäck, 1992): insulation in the
+    emergency cooling strainers.
+  - **The Wall Was Too Low** (Fukushima Daiichi, 2008–2011): decided years
+    before the wave, then the condenser, venting and the seawater order.
+  - **Tickling the Dragon's Tail** (Los Alamos, 1946): the demon core and
+    the screwdriver. Short.
+
+  Preventing it gives permanent extra max hit points (double for a perfect
+  run), gems, gold, experience and the Daily News. A disaster kills (except
+  Three Mile Island); the last choices decide how much you lose and what the
+  news says. **"What really happened?"** compares each choice with history.
+  Only one of these can happen to a player per game day, from level 3.
+  Activate them under **Manage Modules → Forest Specials**; each has settings
+  for how often it appears, the lowest level and how much risk it tolerates.
+- **Creature Editor on a phone.** The creature list is now a set of cards
+  (on a computer too), and every settings form in the game (creatures,
+  mounts, module settings) puts the label above a full-width field on a phone.
 
 ## 2026.12.8
 

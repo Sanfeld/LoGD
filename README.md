@@ -105,7 +105,7 @@ Player ──HTTPS──▶ Cloudflare ──tunnel (outbound from the server)�
 
 ### In the game itself
 
-Only six NB-Core files are changed (and the old skins removed). All six changes are small and marked in the
+Only seven NB-Core files are changed (and the old skins removed). All seven changes are small and marked in the
 code:
 
 * **`src/Lotgd/Entity/Account.php`:** old modules often store numbers in fields
@@ -129,6 +129,9 @@ code:
 * **`modules/darkhorse.php`:** the old man in the Dark Horse Tavern offered to
   play even when no game module was active, because he counted the "Return"
   link as a game. He now only asks when a game is really there.
+* **`creatures.php`:** the Creature Editor's list was a twelve-column table,
+  unusable on a phone. Each creature is now a card (with Edit and Delete), and
+  the search box no longer pops up the phone's keyboard.
 
 Everything else is new and sits beside the game: the skin, the scripts, and the
 compatibility layer for old modules.
@@ -353,9 +356,9 @@ server's data folder: they hold the database passwords.
   has.
 * **Untested branches:** an automated walk can't reach every rare branch of 600
   modules. Report a module error with the file and line from the error page.
-* **NB-Core updates:** if NB-Core is updated, re-apply the six changes in
-  `Account.php`, `Pvp.php`, `Redirect.php`, `prefs.php`, `constants.php` and
-  `darkhorse.php`, and remove the old skins again.
+* **NB-Core updates:** if NB-Core is updated, re-apply the seven changes in
+  `Account.php`, `Pvp.php`, `Redirect.php`, `prefs.php`, `constants.php`,
+  `darkhorse.php` and `creatures.php`, and remove the old skins again.
 
 ## License
 

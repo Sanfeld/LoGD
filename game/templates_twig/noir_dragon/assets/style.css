@@ -1554,3 +1554,79 @@ a.thot {
     font-size: 0.95rem;
 }
 .nd-install-entry svg { width: 20px; height: 20px; }
+
+/* ------------------------------------------------------------------ */
+/* Editors on a phone.                                                 */
+/*  - Settings forms (Forms::showForm: creatures, mounts, module       */
+/*    settings, prefs): label above a full-width field, notes across   */
+/*    the whole width.                                                 */
+/*  - .nd-cardtable lists (the creature editor): one card per row,     */
+/*    each cell captioned by its data-label.                           */
+/* ------------------------------------------------------------------ */
+@media (max-width: 767.98px) {
+    .nd-main table[id^="showFormTable"]:not([aria-hidden="true"]) { display: block !important; width: 100% !important; }
+    .nd-main table[id^="showFormTable"] > tbody,
+    .nd-main table[id^="showFormTable"] > tbody > tr { display: block; width: 100%; }
+    .nd-main table[id^="showFormTable"] td.formfield-label,
+    .nd-main table[id^="showFormTable"] td.formfield-value {
+        display: block;
+        width: 100% !important;
+        box-sizing: border-box;
+    }
+    .nd-main table[id^="showFormTable"] td.formfield-label { padding-bottom: 2px; }
+    .nd-main table[id^="showFormTable"] td.formfield-value { padding-top: 2px; padding-bottom: 10px; }
+    .nd-main table[id^="showFormTable"] td.formfield-value:empty { display: none; }
+    .nd-main table[id^="showFormTable"] tr.trhead td.formfield-label { border-radius: 8px 8px 0 0; }
+    .nd-main table[id^="showFormTable"] td.formfield-value input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
+    .nd-main table[id^="showFormTable"] td.formfield-value select,
+    .nd-main table[id^="showFormTable"] td.formfield-value textarea {
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+        font-size: 16px; /* no zoom-in on iPhone */
+    }
+
+    .nd-main form.creature-search { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+    .nd-main form.creature-search input[type="search"] { flex: 1 1 180px; min-width: 0; font-size: 16px; }
+
+}
+
+/* Card lists (.nd-cardtable), at every width. */
+.nd-main table.nd-cardtable { display: block; width: 100%; }
+.nd-main table.nd-cardtable > tbody { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; width: 100%; }
+.nd-main table.nd-cardtable tr.trhead { display: none; }
+.nd-main table.nd-cardtable > tbody > tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px 12px;
+    margin: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--nd-glass-border);
+    border-radius: 14px;
+}
+.nd-main table.nd-cardtable > tbody > tr > td {
+    display: block;
+    padding: 2px 0 !important;
+    border: 0 !important;
+    min-width: 0;
+}
+.nd-main table.nd-cardtable > tbody > tr > td:empty,
+.nd-main table.nd-cardtable > tbody > tr > td.nd-card-blank { display: none; }
+.nd-main table.nd-cardtable > tbody > tr { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.nd-main table.nd-cardtable td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.72rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--nd-text-dim);
+}
+.nd-main table.nd-cardtable td.nd-card-title { grid-column: 1 / -1; grid-row: 1; font-size: 1.1rem; font-weight: 600; color: var(--nd-emerald-hi); }
+.nd-main table.nd-cardtable td.nd-card-title::before { display: none; }
+.nd-main table.nd-cardtable td.nd-card-wide { grid-column: 1 / -1; font-size: 0.9rem; }
+.nd-main table.nd-cardtable td.nd-card-small { font-size: 0.85rem; }
+.nd-main table.nd-cardtable td.nd-card-ops { grid-column: 1 / -1; order: 99; padding-top: 8px !important; }
+.nd-main table.nd-cardtable td.nd-card-ops .action-bar { display: flex; gap: 10px; }
+.nd-main table.nd-cardtable td.nd-card-ops .action-bar > * { flex: 1 1 0; }
+.nd-main table.nd-cardtable td.nd-card-ops a,
+.nd-main table.nd-cardtable td.nd-card-ops button { display: flex; width: 100%; min-height: 44px; align-items: center; justify-content: center; }
