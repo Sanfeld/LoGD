@@ -4,6 +4,18 @@ Each version here is published as a GitHub release when `VERSION` changes on
 `master`. The server's LoGD Updater installs it from the game's
 **Superuser Grotto → Game updates** page.
 
+## 2026.12.6
+
+- **Swipe back on phones.** The Android back gesture (or back button) now
+  fits the game instead of going to an old page and an error:
+  - with a menu or panel open (Travel, Character, Skills), it closes it;
+  - in a shop, the healer, the bank, the inn, the forest and so on, it goes
+    back the way the page offers (Village, Forest, Back);
+  - in the village, the Shades or a fight, it shows "Swipe back again to
+    leave the game", and a second swipe closes the app.
+- Taps no longer add to the phone's back history, so leaving the app is
+  always one or two swipes, not one per page visited.
+
 ## 2026.12.5
 
 - **Fix: "Whoops, your navigation is broken" in the phone app.** The game's

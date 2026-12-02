@@ -19,6 +19,9 @@
  *
  * The Travel menu also gets a search box, and on village pages a star on each
  * place to pin it to the dock (stored on this phone only).
+ *
+ * On phones, a swipe back closes an open menu, takes the page's way back, or
+ * (after "Swipe back again to leave the game") closes the app.
  */
 (function () {
     'use strict';
@@ -451,6 +454,8 @@
         buildTravel();
         var items = readNav(root);
         var plan = choosePlan(items);
+        lastItems = items;
+        lastMode = plan ? plan.mode : '';
         var row = dock.querySelector('.nd-dock__row');
         row.innerHTML = '';
         dock.hidden = !plan;
@@ -820,13 +825,182 @@
 
     var watch = null;
     var queued = false;
+    var lastItems = [];
+    var lastMode = '';
     function schedule() {
         if (queued) { return; }
         queued = true;
         (window.requestAnimationFrame || setTimeout)(function () { queued = false; render(); });
     }
 
+
+    /* ---------------------------------------------------------------- */
+    /* Swipe back (Android back gesture or back button) on phones        */
+    /* ---------------------------------------------------------------- */
+    /*
+     * The game only accepts the links of the page on screen, so a normal
+     * "back" to an earlier page ends on the game's error page. On phones:
+     *   1. a swipe back closes an open menu or panel (Travel, Character, Skills);
+     *   2. else it takes the page's own way back (Village, Forest, Back...);
+     *   3. else it says "Swipe back again to leave the game" and the next
+     *      swipe within 3 seconds closes the app.
+     * Links open in place (location.replace), so history does not pile up
+     * and leaving the app is never a long string of swipes. A spare history
+     * entry (the "guard") on top of each page catches the swipe.
+     */
+    var BACK = { armed: false, timer: null, pending: null };
+    var LEAVING_KEY = 'nd-leaving';
+
+    function backMode() {
+        try {
+            return window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(max-width: 991.98px)').matches;
+        } catch (e) {
+            return false;
+        }
+    }
+
+    function onGuard() {
+        return !!(window.history.state && window.history.state.ndGuard);
+    }
+
+    function pushGuard() {
+        if (!onGuard()) {
+            try { window.history.pushState({ ndGuard: true }, '', window.location.href); } catch (e) { /* ignore */ }
+        }
+    }
+
+    function leaving(on) {
+        try {
+            if (on) { window.sessionStorage.setItem(LEAVING_KEY, String(Date.now())); } else { window.sessionStorage.removeItem(LEAVING_KEY); }
+        } catch (e) { /* private mode */ }
+    }
+
+    function isLeaving() {
+        try { return Date.now() - Number(window.sessionStorage.getItem(LEAVING_KEY) || 0) < 15000; } catch (e) { return false; }
+    }
+
+    /* Open a game link in place of the current page, not as a new history step. */
+    function openInPlace(href) {
+        leaving(false);
+        if (onGuard()) {
+            /* step off the guard first, so the page itself is the entry replaced */
+            BACK.pending = href;
+            window.history.back();
+            setTimeout(function () {
+                if (BACK.pending) { var h = BACK.pending; BACK.pending = null; window.location.replace(h); }
+            }, 400);
+        } else {
+            window.location.replace(href);
+        }
+    }
+
+    /* The page's way back, as the back buttons show it (never in a fight). */
+    function wayBack() {
+        /* home bases and fights have no "back": the swipe offers to leave instead */
+        if (lastMode === 'fight' || lastMode === 'village' || lastMode === 'shades') { return null; }
+        if (here().page === 'village.php' || here().page === 'shades.php') { return null; }
+        var cur = here();
+        var list = backs(lastItems, cur).filter(function (b) { return b.it && b.it.page !== 'news.php'; });
+        return list.length ? list[0].it.a : null;
+    }
+
+    function toast(text) {
+        var t = document.getElementById('ndToast');
+        if (!t) {
+            t = document.createElement('div');
+            t.id = 'ndToast';
+            t.className = 'nd-toast';
+            t.setAttribute('role', 'status');
+            document.body.appendChild(t);
+        }
+        t.textContent = text;
+        t.classList.add('is-on');
+        clearTimeout(t._hide);
+        t._hide = setTimeout(function () { t.classList.remove('is-on'); }, 2600);
+    }
+
+    window.addEventListener('popstate', function () {
+        if (!backMode()) { return; }
+        if (BACK.pending) {
+            var h = BACK.pending;
+            BACK.pending = null;
+            window.location.replace(h);
+            return;
+        }
+        if (onGuard()) { return; }   /* a forward swipe back onto the guard */
+
+        /* 1. an open menu or panel */
+        var open = document.querySelector('.offcanvas.show, .offcanvas.showing, .modal.show');
+        if (open && window.bootstrap) {
+            var api = open.classList.contains('modal') ? window.bootstrap.Modal : window.bootstrap.Offcanvas;
+            api.getOrCreateInstance(open).hide();
+            pushGuard();
+            return;
+        }
+
+        /* 2. the page's way back */
+        var back = wayBack();
+        if (back) {
+            if (navigator.vibrate) { try { navigator.vibrate(8); } catch (e) { /* optional */ } }
+            window.location.replace(back.href);
+            return;
+        }
+
+        /* 3. leave the game on the next swipe */
+        if (BACK.armed) { return; }
+        BACK.armed = true;
+        leaving(true);
+        toast('Swipe back again to leave the game');
+        clearTimeout(BACK.timer);
+        BACK.timer = setTimeout(function () {
+            BACK.armed = false;
+            leaving(false);
+            pushGuard();
+        }, 3000);
+    });
+
+    /* Game links open in place (no new history step). */
+    document.addEventListener('click', function (event) {
+        if (!backMode() || event.defaultPrevented || event.button !== 0 ||
+            event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) { return; }
+        var a = event.target.closest ? event.target.closest('a[href]') : null;
+        if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download')) { return; }
+        if (a.closest('[hx-boost="true"], [data-hx-boost="true"]')) { return; }   /* partial updates handle these */
+        var href = a.getAttribute('href');
+        if (!href || href.charAt(0) === '#' || /^(javascript|mailto|tel):/i.test(href)) { return; }
+        var url;
+        try { url = new URL(href, window.location.href); } catch (e) { return; }
+        if (url.origin !== window.location.origin) { return; }
+        event.preventDefault();
+        openInPlace(url.href);
+    });
+
+    function startBack() {
+        if (!backMode()) { return; }
+        var nav = (window.performance && performance.getEntriesByType) ? performance.getEntriesByType('navigation')[0] : null;
+        if (isLeaving() && nav && nav.type === 'back_forward') {
+            /* on the way out: keep going back instead of showing an old page */
+            document.documentElement.style.visibility = 'hidden';
+            window.history.back();
+            setTimeout(function () {   /* the first page of the app: nothing further back */
+                document.documentElement.style.visibility = '';
+                leaving(false);
+                pushGuard();
+            }, 700);
+            return;
+        }
+        leaving(false);
+        pushGuard();
+    }
+
+    window.addEventListener('pageshow', function (event) {
+        if (!event.persisted || !backMode()) { return; }
+        if (isLeaving()) { window.history.back(); return; }
+        pushGuard();
+    });
+
     document.addEventListener('DOMContentLoaded', function () {
+        startBack();
         render();
         /* Partial page updates replace the menu, stats and content; redraw when they change. */
         if ('MutationObserver' in window) {

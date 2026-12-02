@@ -254,7 +254,14 @@ rebuilt step by step, using it and fixing what got in the way:
 4. **Clear "can't do this".** The game shows some choices as plain text when you
    can't take them, such as a mercenary you can't afford. Those are now dimmed
    and say why. A page's own choices are never folded away.
-5. **Readable admin pages:** wide tables such as the Module Manager scroll
+5. **Swipe back that fits the game.** LoGD only accepts the links of the
+   page on screen, so the phone's usual "back to the previous page" ended on
+   an error. Now a swipe back closes an open menu, otherwise takes the page's
+   own way back (Village, Forest, Back). In the village, the Shades or a
+   fight it says "Swipe back again to leave the game". Taps open pages in
+   place, so the back history never piles up. A spare history entry on top
+   of each page catches the swipe.
+6. **Readable admin pages:** wide tables such as the Module Manager scroll
    sideways instead of overlapping, and buttons inside tables are compact.
 
 ### How it was tested
