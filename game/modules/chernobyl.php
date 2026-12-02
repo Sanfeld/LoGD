@@ -181,3 +181,12 @@ function chernobyl_event(): array
         ],
     ];
 }
+
+/**
+ * Kept for servers that installed 2026.12.9: its stored forest hook calls
+ * chernobyl_chance(). Same rules as every nuclear event now.
+ */
+function chernobyl_chance(): int
+{
+    return nuclear_chance('chernobyl');
+}
