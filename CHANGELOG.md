@@ -4,6 +4,16 @@ Each version here is published as a GitHub release when `VERSION` changes on
 `master`. The server's LoGD Updater installs it from the game's
 **Superuser Grotto → Game updates** page.
 
+## 2026.12.5
+
+- **Fix: "Whoops, your navigation is broken" in the phone app.** The game's
+  redirects guessed https only when the server port is 443. Behind the
+  Cloudflare Tunnel IIS uses port 8443, so redirects pointed to `http://`,
+  which the installed phone app treats as outside the app: the redirect never
+  happened and players were left on the "navigation is broken" page (after a
+  new day, dying, and many module actions). Redirects now send just the path,
+  so the browser stays on the same https address.
+
 ## 2026.12.4
 
 - **Seven new colour versions of Noir Dragon**, each its own skin in
