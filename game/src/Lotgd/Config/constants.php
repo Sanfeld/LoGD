@@ -76,7 +76,7 @@ myDefine("SEX_FEMALE", 1);
 myDefine("INT_MAX", 4294967295);
 
 // Name of the template used when none is configured
-myDefine("DEFAULT_TEMPLATE", "twig:aurora");
+myDefine("DEFAULT_TEMPLATE", "twig:noir_dragon");
 
 myDefine("RACE_UNKNOWN", "Horrible Gelatinous Blob");
 

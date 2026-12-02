@@ -321,6 +321,26 @@ function Install-Update([string]$Why) {
         }
         Write-Log "Old modules updated in place: $updated files"
 
+        # Files the new version no longer has (updater\removed-files.txt).
+        $removedList = Join-Path $x 'updater\removed-files.txt'
+        if (Test-Path $removedList) {
+            $removed = 0
+            $gameFull = [IO.Path]::GetFullPath($Game).TrimEnd('\') + '\'
+            foreach ($line in Get-Content -Path $removedList -Encoding UTF8) {
+                $rel = $line.Trim()
+                if (-not $rel -or $rel.StartsWith('#')) { continue }
+                $rel = $rel.Replace('/', '\').TrimEnd('\')
+                # Only paths inside a subfolder of the game; never upwards, never dbconnect.php.
+                if ($rel -match '\.\.' -or $rel -match '^[\\]|:' -or $rel -notmatch '\\' -or $rel -match 'dbconnect\.php$') {
+                    Write-Log "Not removing '$line' (not allowed)"; continue
+                }
+                $full = [IO.Path]::GetFullPath((Join-Path $Game $rel))
+                if (-not $full.StartsWith($gameFull, [StringComparison]::OrdinalIgnoreCase)) { continue }
+                if (Test-Path -LiteralPath $full) { Remove-Item -LiteralPath $full -Recurse -Force; $removed++ }
+            }
+            Write-Log "Removed files and folders the new version no longer has: $removed"
+        }
+
         # Database changes that come with the new version.
         $script:status.state = "Updating the database for $target..."; Save-Status
         # Doctrine's own command, not bin\doctrine: that wrapper needs passthru(),

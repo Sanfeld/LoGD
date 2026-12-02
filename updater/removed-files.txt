@@ -1,0 +1,23 @@
+# Files and folders that newer versions no longer have, relative to the game
+# folder. The LoGD Updater deletes them after installing (copying a release
+# over the game never deletes anything by itself). Folders end with /.
+# Only paths inside a subfolder are accepted; dbconnect.php never.
+
+# 2026.12.8: only Noir Dragon and its colour versions remain as skins.
+templates_twig/aurora/
+templates_twig/aurora_minimal/
+templates_twig/aurora_test/
+templates_twig/modern/
+templates_twig/puritanic/
+templates_twig/puritanic_ai/
+templates/jade/
+templates/jade.css
+templates/jade.htm
+templates/modern/
+templates/modern.css
+templates/modern.htm
+templates/puritanic_ai/
+templates/puritanic_ai.htm
+templates/yarbrough/
+templates/yarbrough.css
+templates/yarbrough.htm

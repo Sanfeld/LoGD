@@ -4,6 +4,19 @@ Each version here is published as a GitHub release when `VERSION` changes on
 `master`. The server's LoGD Updater installs it from the game's
 **Superuser Grotto → Game updates** page.
 
+## 2026.12.8
+
+- **Only the dragon skins remain.** Noir Dragon and its seven colour versions
+  are the game's skins. The older skins (Aurora, Modern, Puritanic, Jade,
+  Yarbrough and their variants) are removed: they had no phone buttons, no
+  app install and no swipe handling. A player who had one of them now gets
+  Noir Dragon, which is also the game's built-in default.
+- **The updater can remove files** a new version no longer has
+  (`updater/removed-files.txt`), so those skins disappear from the server too.
+- **Fix: Preferences crashed** ("explode(): Argument #2 must be of type
+  string, array given") when an old module with array-style preferences was
+  active.
+
 ## 2026.12.7
 
 - **Install the app from the game.** The login page and the village show a
