@@ -4,6 +4,31 @@ Each version here is published as a GitHub release when `VERSION` changes on
 `master`. The server's LoGD Updater installs it from the game's
 **Superuser Grotto → Game updates** page.
 
+## 2026.12.8
+
+- **Only the dragon skins remain.** Noir Dragon and its seven colour versions
+  are the game's skins. The older skins (Aurora, Modern, Puritanic, Jade,
+  Yarbrough and their variants) are removed: they had no phone buttons, no
+  app install and no swipe handling. A player who had one of them now gets
+  Noir Dragon, which is also the game's built-in default.
+- **The updater can remove files** a new version no longer has
+  (`updater/removed-files.txt`), so those skins disappear from the server too.
+- **Fix: Preferences crashed** ("explode(): Argument #2 must be of type
+  string, array given") when an old module with array-style preferences was
+  active.
+
+## 2026.12.7
+
+- **Install the app from the game.** The login page and the village show a
+  "Play Green Dragon as an app" card when the game isn't installed yet:
+  - **Chrome, Edge, Samsung Internet** (Android and computers): an
+    **Install** button that opens the browser's own install question;
+  - **iPhone / iPad:** the three steps (Share → Add to Home Screen → Add);
+  - **Firefox on Android:** menu → Install.
+
+  "Not now" hides it for 30 days, and it is never shown inside the installed
+  app. **Install the app** is also at the bottom of the Travel menu.
+
 ## 2026.12.6
 
 - **Swipe back on phones.** The Android back gesture (or back button) now

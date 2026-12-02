@@ -105,7 +105,7 @@ Player ──HTTPS──▶ Cloudflare ──tunnel (outbound from the server)�
 
 ### In the game itself
 
-Only four NB-Core files are changed. All four changes are small and marked in the
+Only six NB-Core files are changed (and the old skins removed). All six changes are small and marked in the
 code:
 
 * **`src/Lotgd/Entity/Account.php`:** old modules often store numbers in fields
@@ -122,6 +122,10 @@ code:
   Behind the tunnel (port 8443) they pointed to `http://`, and the installed
   phone app left players on a "Whoops, your navigation is broken" page.
   Redirects now send only the path, so the browser keeps its https address.
+* **`prefs.php`:** old modules that describe a preference as an array
+  crashed the Preferences page in PHP 8. It now reads their description.
+* **`src/Lotgd/Config/constants.php`:** the built-in default skin is
+  Noir Dragon instead of Aurora, which was removed with the other old skins.
 * **`modules/darkhorse.php`:** the old man in the Dark Horse Tavern offered to
   play even when no game module was active, because he counted the "Return"
   link as a game. He now only asks when a game is really there.
@@ -195,6 +199,11 @@ LoGD is a server-driven game: every click is a page from the server. A native
 Android app would just wrap the same pages and need its own updates. We built
 a **Progressive Web App** instead. It is the game's own skin, made installable,
 so every improvement reaches phones the moment the server has it.
+
+The game offers it itself: the login page and the village show a "Play Green
+Dragon as an app" card with an **Install** button in Chrome, Edge and Samsung
+Internet, and the Share → Add to Home Screen steps on iPhones and iPads.
+Players only need the address.
 
 On Android (tested on a Pixel), Chrome offers **Install**. The game then opens
 from a home-screen icon, full screen and without the browser bar, like any
@@ -293,7 +302,7 @@ Several real bugs were found this way:
 | [`SETUP.md`](SETUP.md) | Step-by-step install: setup script, web installer, tunnel, lock-down |
 | `Setup-LoGD.ps1` | Installs IIS, PHP, MariaDB, the site, the cron task and cloudflared |
 | `support/` | `cloudflare-real-ip.php`: the real player IP behind the tunnel |
-| `game/` | The game (NB-Core) with the Noir Dragon skin and the four fixes, ready to deploy (dependencies included in `vendor/`) |
+| `game/` | The game (NB-Core) with the Noir Dragon skins and the six fixes, ready to deploy (dependencies included in `vendor/`) |
 | `game/templates_twig/noir_dragon/` | The Noir Dragon skin and phone app |
 | `game/templates_twig/*_dragon/` | Its seven colour versions (Crimson, Amethyst, Sandstone, Bloodmoon, Shadow, Frost, Ember), built by `tools/skin-variants/build.py` |
 | [`legacy-modules/`](legacy-modules/README.md) | The 614 converted modules, `Install-LegacyModules.ps1` and the `legacy-modules` command-line tool |
@@ -344,8 +353,9 @@ server's data folder: they hold the database passwords.
   has.
 * **Untested branches:** an automated walk can't reach every rare branch of 600
   modules. Report a module error with the file and line from the error page.
-* **NB-Core updates:** if NB-Core is updated, re-apply the four changes in
-  `Account.php`, `Pvp.php`, `Redirect.php` and `darkhorse.php`.
+* **NB-Core updates:** if NB-Core is updated, re-apply the six changes in
+  `Account.php`, `Pvp.php`, `Redirect.php`, `prefs.php`, `constants.php` and
+  `darkhorse.php`, and remove the old skins again.
 
 ## License
 

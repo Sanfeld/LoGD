@@ -301,7 +301,9 @@ if ($op == "suicide" && $settings->getSetting('selfdelete', 0) != 0) {
                 $x = explode("|", $val);
             }
 
-            $type = explode(",", $x[0]);
+            // An array setting keeps its description in its first element
+            // (old modules); explode() on the array was fatal in PHP 8.
+            $type = explode(",", is_array($x[0]) ? (string) reset($x[0]) : (string) $x[0]);
             if (isset($type[1])) {
                 $type = trim($type[1]);
             } else {
