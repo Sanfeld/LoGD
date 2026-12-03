@@ -314,6 +314,7 @@ Several real bugs were found this way:
 | [`legacy-modules/`](legacy-modules/README.md) | The 614 converted modules, `Install-LegacyModules.ps1` and the `legacy-modules` command-line tool |
 | [`updater/`](updater/README.md) | The LoGD Updater: installs new releases when asked on the Game updates page |
 | `game/modules/gameupdate.php` | The **Game updates** page in the Superuser Grotto |
+| `game/modules/staysignedin.php` | **Stay signed in**: one-tap login on a remembered phone (characters still sleep in the fields) |
 | `VERSION`, `CHANGELOG.md` | The version number and release notes; changing `VERSION` on `master` publishes a release |
 | `tools/Set-LoGDSecurity.ps1` | Turns on HSTS and proxy trust |
 | `tools/Install-PhpMyAdmin.ps1` | Optional: phpMyAdmin on `http://127.0.0.1:8081`, reachable only on the server itself |
