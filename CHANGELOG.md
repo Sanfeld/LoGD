@@ -4,6 +4,14 @@ Each version here is published as a GitHub release when `VERSION` changes on
 `master`. The server's LoGD Updater installs it from the game's
 **Superuser Grotto → Game updates** page.
 
+## 2026.12.20
+
+- **Fixed: a library file missing from the releases.** Two data files of
+  `symfony/string` (used when the database update prints its progress) were
+  left out by a `.gitignore` rule meant for the game's own data folder. A
+  server set up from an older install still had them; a new one did not, and
+  its database update failed. They are in the release again.
+
 ## 2026.12.19
 
 - **Staff pages have a bottom bar on phones.** Manage Modules, the Creature
