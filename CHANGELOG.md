@@ -4,6 +4,13 @@ Each version here is published as a GitHub release when `VERSION` changes on
 `master`. The server's LoGD Updater installs it from the game's
 **Superuser Grotto → Game updates** page.
 
+## 2026.12.17
+
+- **Fixed: the Creature Editor only showed level 1 on a phone.** The level
+  links were in a folded "Levels" section of the phone menu. The editor now
+  shows a row of level buttons above the creatures, each with its number of
+  creatures and the current level highlighted.
+
 ## 2026.12.16
 
 - **Nuclear creatures.** A new module, **Nuclear creatures** (Manage Modules →

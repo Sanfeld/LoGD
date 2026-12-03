@@ -261,12 +261,23 @@ if ($op == "" || $op == "search") {
     Nav::add("Levels");
     $sql1 = "SELECT count(creatureid) AS n,creaturelevel FROM " . Database::prefix("creatures") . " group by creaturelevel order by creaturelevel";
     $result1 = Database::query($sql1);
+    // The levels are also buttons on the page: in the phone menu they sat in
+    // a folded "Levels" section, so only level 1 could be reached.
+    $levelButtons = '';
     while ($row = Database::fetchAssoc($result1)) {
+        $levelLink = "creatures.php?level={$row['creaturelevel']}";
         Nav::add(
             array("Level %s: (%s creatures)", $row['creaturelevel'], $row['n']),
-            "creatures.php?level={$row['creaturelevel']}"
+            $levelLink
         );
+        $isCurrent = Http::get('op') !== 'search' && (int) $row['creaturelevel'] === $level;
+        $levelButtons .= "<a class='creature-level" . ($isCurrent ? " is-current' aria-current='page" : "") . "' href='"
+            . htmlspecialchars(Nav::appendCount($levelLink), ENT_QUOTES, 'UTF-8') . "' title='"
+            . (int) $row['n'] . " creatures'><b>" . (int) $row['creaturelevel'] . "</b><small>" . (int) $row['n'] . "</small></a>";
     }
+    $output->rawOutput("<nav class='creature-levels' aria-label='" . htmlspecialchars(Translator::translateInline("Levels"), ENT_QUOTES, 'UTF-8') . "'>"
+        . "<span class='creature-levels-label'>" . htmlspecialchars(Translator::translateInline("Level"), ENT_QUOTES, 'UTF-8') . "</span>"
+        . $levelButtons . "</nav>");
     Nav::add("Edit");
     Nav::add("Add a creature", "creatures.php?op=add&level=$level");
     $opshead = Translator::translateInline("Ops");
