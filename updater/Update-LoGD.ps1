@@ -45,6 +45,7 @@ $WorkDir     = Join-Path $Private 'update-work'
 $ConfigFile  = Join-Path $Private 'updater-config.json'
 $LogFile     = Join-Path $Private 'updater.log'
 $StatusFile  = Join-Path $UpdDir 'status.json'
+$MaintenanceFlag = Join-Path $Game 'maintenance.on'
 $CheckEvery  = [TimeSpan]::FromHours(6)
 
 # ---------------------------------------------------------------------------
@@ -209,6 +210,49 @@ function Start-Game {
     if ((Get-WebAppPoolState -Name $AppPool).Value -ne 'Started') { Start-WebAppPool -Name $AppPool }
 }
 
+# While the flag file exists, IIS answers every request with the maintenance
+# page (web.config rule "Maintenance", 503.99 -> errors\maintenance.html).
+# That replaces stopping the app pool, which makes IIS itself answer with a
+# plain white "503 Service Unavailable" page that can't be changed.
+# $NewGame: the release being installed. If this server's game doesn't have the
+# page yet, its page and web.config rule are brought in first.
+function Enter-Maintenance([string]$NewGame = '') {
+    $cfg = Join-Path $Game 'web.config'
+    $page = Join-Path $Game 'errors\maintenance.html'
+    if ($NewGame) {
+        $newPage = Join-Path $NewGame 'errors\maintenance.html'
+        $newCfg = Join-Path $NewGame 'web.config'
+        if (Test-Path $newPage) {
+            New-Item -ItemType Directory -Path (Split-Path $page) -Force | Out-Null
+            Copy-Item $newPage $page -Force
+        }
+        if ((Test-Path $newCfg) -and -not (Select-String -Path $cfg -Pattern 'maintenance.on' -SimpleMatch -Quiet) `
+                -and (Select-String -Path $newCfg -Pattern 'maintenance.on' -SimpleMatch -Quiet)) {
+            Copy-Item $newCfg $cfg -Force
+            Write-Log 'Brought in the web.config with the maintenance page'
+        }
+    }
+    if ((Test-Path $page) -and (Test-Path $cfg) -and (Select-String -Path $cfg -Pattern 'maintenance.on' -SimpleMatch -Quiet)) {
+        Set-Content -Path $MaintenanceFlag -Value (Get-Date -Format 'yyyy-MM-dd HH:mm:ss') -Encoding ASCII
+        Start-Sleep -Seconds 3   # let pages already being built finish
+        Write-Log 'Maintenance page on'
+        return
+    }
+    Write-Log 'No maintenance page here yet: stopping the app pool instead'
+    Stop-Game
+}
+
+# Fresh PHP processes for the new files, then the game is open again. A recycle
+# starts the new worker before the old one stops, so nobody sees a 503 from IIS.
+function Exit-Maintenance {
+    Import-Module WebAdministration
+    if ((Get-WebAppPoolState -Name $AppPool).Value -eq 'Started') { Restart-WebAppPool -Name $AppPool } else { Start-Game }
+    if (Test-Path -LiteralPath $MaintenanceFlag) {
+        Remove-Item -LiteralPath $MaintenanceFlag -Force
+        Write-Log 'Maintenance page off'
+    }
+}
+
 function Clear-GameCache {
     Get-ChildItem (Join-Path $Root 'data\cache') -Force -ErrorAction SilentlyContinue |
         Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
@@ -240,10 +284,13 @@ function Test-Game {
 }
 
 function Restore-Backup {
-    Stop-Game
-    Invoke-Robocopy @($BackupDir, $Game, '/MIR', '/XF', 'dbconnect.php')
-    Clear-GameCache
-    Start-Game
+    Enter-Maintenance
+    try {
+        Invoke-Robocopy @($BackupDir, $Game, '/MIR', '/XF', 'dbconnect.php', 'maintenance.on')
+        Clear-GameCache
+    } finally {
+        Exit-Maintenance
+    }
 }
 
 # ---------------------------------------------------------------------------
@@ -294,13 +341,13 @@ function Install-Update([string]$Why) {
 
     $script:status.state = "Saving the current version ($from) for going back..."; Save-Status
     New-Item -ItemType Directory -Path $BackupDir -Force | Out-Null
-    Invoke-Robocopy @($Game, $BackupDir, '/MIR')
+    Invoke-Robocopy @($Game, $BackupDir, '/MIR', '/XF', 'maintenance.on')
 
     $script:status.state = "Installing $target (the game is down for about a minute)..."; Save-Status
     Write-Log "Installing $target over $from ($Why)"
     $stopped = $false
     try {
-        Stop-Game; $stopped = $true
+        Enter-Maintenance $newGame; $stopped = $true
 
         # The game: everything except the server's own files and the installer (removed at lock-down).
         Invoke-Robocopy @($newGame, $Game, '/E',
@@ -359,7 +406,7 @@ function Install-Update([string]$Why) {
         }
 
         Clear-GameCache
-        Start-Game; $stopped = $false
+        Exit-Maintenance; $stopped = $false
         $script:status.state = "Checking that $target works..."; Save-Status
         if (-not (Test-Game)) { throw 'the game did not answer normally after the update' }
     } catch {
@@ -367,7 +414,7 @@ function Install-Update([string]$Why) {
         Write-Log "Update to $target FAILED: $why. Going back to $from."
         $script:status.state = "Something went wrong, going back to $from..."; Save-Status
         try { Restore-Backup } catch { Write-Log "Going back failed too: $($_.Exception.Message)" }
-        if ($stopped) { Start-Game }
+        if ($stopped -or (Test-Path -LiteralPath $MaintenanceFlag)) { try { Exit-Maintenance } catch { Start-Game } }
         $script:config.failedVersion = $target
         throw "Update to $target failed ($why). The game was put back to $from."
     }
@@ -399,6 +446,13 @@ $mutex = New-Object Threading.Mutex($false, 'Global\LoGDUpdater')
 if (-not $mutex.WaitOne(0)) { exit 0 }   # another run is busy
 try {
     foreach ($d in $UpdDir, $Private) { if (-not (Test-Path $d)) { New-Item -ItemType Directory -Path $d -Force | Out-Null } }
+
+    # A maintenance flag left by a run that died (this run holds the lock, so
+    # no update is busy): open the game again.
+    if (Test-Path -LiteralPath $MaintenanceFlag) {
+        Write-Log 'Found the maintenance page still on from an earlier run; turning it off'
+        try { Exit-Maintenance } catch { Remove-Item -LiteralPath $MaintenanceFlag -Force -ErrorAction SilentlyContinue }
+    }
 
     # 1. Requests from the game's page, oldest first (each read once, then removed).
     #    Switches and checks are all applied; of update/rollback, the last one wins.
