@@ -4,6 +4,10 @@ Each version here is published as a GitHub release when `VERSION` changes on
 `master`. The server's LoGD Updater installs it from the game's
 **Superuser Grotto → Game updates** page.
 
+## 2026.12.24
+
+- **Fixed: a "DataTables warning" pop-up on Manage Modules** when a list was empty (for example after cleaning up, with no uninstalled modules left). An empty list now just says "No modules here."
+
 ## 2026.12.23
 
 - **Login box: the emblem sits inside the box.** It stuck out over the top
