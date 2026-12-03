@@ -115,7 +115,7 @@ function mysticalshop_buffs_run(){
 				}
 				$buff['schema']="magicitembuffs";
 				httppostset('magicitembuffs', $buff, 'itembuff');
-				list($sql, $keys, $vals) = postparse(false, 'magicitembuffs');
+				list($sql, $keys, $vals) = legacy_postparse(false, 'magicitembuffs');
 				if ($id>""){
 					$sql="UPDATE " . db_prefix("magicitembuffs") ." SET $sql WHERE buffid='$id'";
 				}else{

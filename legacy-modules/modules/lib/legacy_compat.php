@@ -11,6 +11,7 @@
  *   ereg_replace(), eregi_replace(),
  *   split(), spliti()           POSIX regex, mapped to PCRE
  *   mysql_*()                   the few raw MySQL calls, mapped to the game's db_*() layer
+ *   legacy_postparse()          the old postparse(), SQL text for old editors
  */
 
 if (!function_exists('each')) {
@@ -378,3 +379,36 @@ if (!function_exists('legacy_translate_inline')) {
         }
     }
 })();
+
+if (!function_exists('legacy_postparse')) {
+    /**
+     * The old postparse(): the posted form as ready-made SQL text,
+     * [ "col='val',...", "col,...", "'val',..." ], for old editors that build
+     * "UPDATE x SET $sql" and "INSERT INTO x ($keys) VALUES ($vals)".
+     *
+     * NB-Core's postparse() returns lists for prepared queries instead, so
+     * those editors got an empty SET clause (MariaDB error 1064 near WHERE).
+     * Values are escaped for the database; only plain column names are used.
+     *
+     * @param array|false  $verify Allowed fields (keys), or false for all
+     * @param string|false $subval Only this posted sub-array
+     */
+    function legacy_postparse($verify = false, $subval = false): array
+    {
+        [$columns, , $values] = \Lotgd\Http::postParse($verify, $subval);
+        $set = [];
+        $keys = [];
+        $vals = [];
+        foreach ($columns as $i => $column) {
+            if (!preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', (string) $column)) {
+                continue;
+            }
+            $value = "'" . \Lotgd\MySQL\Database::escape((string) ($values[$i] ?? '')) . "'";
+            $set[] = $column . '=' . $value;
+            $keys[] = $column;
+            $vals[] = $value;
+        }
+
+        return [implode(',', $set), implode(',', $keys), implode(',', $vals)];
+    }
+}
