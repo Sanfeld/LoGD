@@ -4,6 +4,13 @@ Each version here is published as a GitHub release when `VERSION` changes on
 `master`. The server's LoGD Updater installs it from the game's
 **Superuser Grotto → Game updates** page.
 
+## 2026.12.19
+
+- **Staff pages have a bottom bar on phones.** Manage Modules, the Creature
+  Editor, Game Settings and the other Grotto pages showed no buttons, and the
+  way back was folded away in the menu. They now show **Grotto**, **Village**
+  and **Menu** (the full menu); the Grotto itself shows Village and Menu.
+
 ## 2026.12.18
 
 - **Claude connector.** The game can now be added to Claude as a connector,

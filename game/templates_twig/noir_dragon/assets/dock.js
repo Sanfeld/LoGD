@@ -355,11 +355,22 @@
         return { mode: 'page', buttons: localButtons(local, 3).concat(backs(items, cur)) };
     }
 
+    /* Staff pages: no actions here (they have too many), just the ways out and the full menu. */
+    function adminPlan(items, cur) {
+        var grotto = find(items, function (it) { return it.page === 'superuser.php' && !it.q.get('op'); });
+        var village = find(items, function (it) { return it.page === 'village.php' && !it.q.get('op'); });
+        var buttons = [];
+        if (grotto && cur.page !== 'superuser.php') { buttons.push({ it: grotto, label: 'Grotto', icon: 'back', kind: 'back' }); }
+        if (village) { buttons.push({ it: village, label: 'Village', icon: 'village', kind: 'back' }); }
+        buttons.push({ places: true, label: 'Menu', icon: 'places', kind: 'quiet' });
+        return { mode: 'admin', buttons: buttons };
+    }
+
     function choosePlan(items) {
         var cur = here();
         var fight = fightPlan(items);
         if (fight) { return fight; }
-        if (ADMIN.test(cur.page)) { return null; }
+        if (ADMIN.test(cur.page)) { return adminPlan(items, cur); }
         return forestPlan(items) || shadesPlan(items, cur) || healerPlan(items, cur) || villagePlan(items, cur) || bankPlan(items, cur) ||
             trainPlan(items, cur) || shopPlan(items, cur) || genericPlan(items, cur);
     }
