@@ -4,6 +4,22 @@ Each version here is published as a GitHub release when `VERSION` changes on
 `master`. The server's LoGD Updater installs it from the game's
 **Superuser Grotto → Game updates** page.
 
+## 2026.12.13
+
+- **A maintenance page during updates.** While the game updates, players now
+  see a Sanfeld maintenance page in the Noir Dragon style ("The realm is being
+  updated") instead of a plain white "503 Service Unavailable". It checks the
+  game every 10 seconds and takes them back to where they were as soon as the
+  update is done.
+  - The updater no longer stops the IIS app pool. It switches on a maintenance
+    flag (`game\maintenance.on`), and a web.config rule answers every request
+    with the page (a real 503, so nothing caches it). At the end it recycles
+    the app pool, which causes no outage, and removes the flag, also when the
+    update fails and goes back. A flag left by a crashed run is removed on the
+    next run.
+  - This update already uses it: the new updater brings the page and the rule
+    in first.
+
 ## 2026.12.12
 
 - **Stay signed in.** A new module, **Stay signed in** (Manage Modules →

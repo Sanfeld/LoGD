@@ -331,6 +331,8 @@ new version is out, **Update to …**. One tap installs it:
 * the files are checked against the release's checksum;
 * the current version is kept so you can go back;
 * the database is updated;
+* meanwhile players see a Sanfeld maintenance page instead of an error, and
+  are taken back to the game by themselves when it's done;
 * the update is undone by itself if the game doesn't come back up.
 
 Nightly updates are optional and start switched off.
