@@ -314,6 +314,7 @@ Several real bugs were found this way:
 | [`legacy-modules/`](legacy-modules/README.md) | The 614 converted modules, `Install-LegacyModules.ps1` and the `legacy-modules` command-line tool |
 | [`updater/`](updater/README.md) | The LoGD Updater: installs new releases when asked on the Game updates page |
 | `game/modules/gameupdate.php` | The **Game updates** page in the Superuser Grotto |
+| `game/modules/nuclearcreatures.php` | **Nuclear creatures**: 32 forest creatures (two per level 1–16) and 8 that turn up at any level |
 | `game/modules/staysignedin.php` | **Stay signed in**: one-tap login on a remembered phone (characters still sleep in the fields) |
 | `VERSION`, `CHANGELOG.md` | The version number and release notes; changing `VERSION` on `master` publishes a release |
 | `tools/Set-LoGDSecurity.ps1` | Turns on HSTS and proxy trust |
