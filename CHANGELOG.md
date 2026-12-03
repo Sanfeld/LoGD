@@ -4,6 +4,22 @@ Each version here is published as a GitHub release when `VERSION` changes on
 `master`. The server's LoGD Updater installs it from the game's
 **Superuser Grotto → Game updates** page.
 
+## 2026.12.16
+
+- **Nuclear creatures.** A new module, **Nuclear creatures** (Manage Modules →
+  Forest). Installing it adds 40 creatures to the forest, all editable in the
+  Creature Editor:
+  - **Two for every level, 1 to 16** (category "Nuclear"), with that level's
+    standard strength: from the Tritium Glowmoth and the Lost Summer Intern up
+    to the Elephant's Foot and the Demon Core Specter.
+  - **Eight that turn up at any level** (category "Any level"): the Radiation
+    Protection Officer, the QA Auditor, the Decommissioning Robot and more.
+    Now and then (10% of forest fights, a setting) the forest's creature takes
+    on one of their names and messages and keeps its own strength, so they fit
+    every level. Give any creature the category "Any level" (with "In forest"
+    off) and it joins them.
+  - Uninstalling removes the ones nobody has edited.
+
 ## 2026.12.15
 
 - **Cedrik's drinks are easy to find.** On a phone the drinks were folded
