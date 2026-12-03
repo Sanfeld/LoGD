@@ -130,8 +130,9 @@ code:
   play even when no game module was active, because he counted the "Return"
   link as a game. He now only asks when a game is really there.
 * **`creatures.php`:** the Creature Editor's list was a twelve-column table,
-  unusable on a phone. Each creature is now a card (with Edit and Delete), and
-  the search box no longer pops up the phone's keyboard.
+  unusable on a phone. Each creature is now a card (with Edit and Delete),
+  the levels are buttons on the page, and the search box no longer pops up
+  the phone's keyboard.
 * **`src/Lotgd/Nav.php`:** menus sort naturally and ignoring capitals
   ("Level 2" before "Level 10"), and a menu can be pinned to the bottom
   (`Nav::pinLast()`), which Game updates uses.

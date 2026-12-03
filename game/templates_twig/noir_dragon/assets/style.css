@@ -1687,3 +1687,15 @@ a.thot {
 @media (max-width: 767.98px) {
     .nd-main .drinks-menu-drink { flex: 1 1 100%; justify-content: space-between; }
 }
+
+/* Level buttons in the Creature Editor (creatures.php). */
+.nd-main .creature-levels { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 14px; }
+.nd-main .creature-levels-label { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--nd-text-dim); margin-right: 4px; }
+.nd-main .creature-level {
+    display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+    min-width: 44px; min-height: 44px; padding: 2px 6px; border-radius: 10px; text-decoration: none;
+    border: 1px solid rgba(var(--nd-accent-rgb), 0.35); color: var(--nd-emerald-hi); line-height: 1.1;
+}
+.nd-main .creature-level small { font-size: 0.65rem; opacity: 0.7; color: var(--nd-text); }
+.nd-main .creature-level.is-current { background: rgba(var(--nd-accent-rgb), 0.85); color: var(--nd-on-accent, #04140c); border-color: transparent; }
+.nd-main .creature-level.is-current small { color: inherit; }
