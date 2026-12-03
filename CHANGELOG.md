@@ -4,6 +4,23 @@ Each version here is published as a GitHub release when `VERSION` changes on
 `master`. The server's LoGD Updater installs it from the game's
 **Superuser Grotto → Game updates** page.
 
+## 2026.12.18
+
+- **Claude connector.** The game can now be added to Claude as a connector,
+  so Claude can look after it from any chat: check how the game is doing,
+  list, create, change and delete creatures, read and change game and module
+  settings, switch modules on and off, look up players, and read the game
+  log, the debug log, the news and petitions. Passwords and e-mail addresses
+  are never shown.
+  - Install **Claude connector (MCP)** in Manage Modules (Administrative),
+    then open **Superuser Grotto → Game updates → Claude connector** and
+    choose **Switch on**. Copy the address it shows into Claude: Settings →
+    Connectors → Add custom connector.
+  - The address holds a secret key. **New key** cuts off the old address at
+    once; **Look only** lets Claude read but not change anything; **Switch
+    off** closes it completely.
+  - Every change Claude makes is written to the game log under "claude".
+
 ## 2026.12.17
 
 - **Fixed: the Creature Editor only showed level 1 on a phone.** The level
