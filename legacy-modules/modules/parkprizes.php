@@ -406,7 +406,7 @@ if($subop=="del"){
 }
 if($subop=="save"){
 	$prizeid = httppost("prizeid");
-	list($sql, $keys, $vals) = postparse($prizearray);
+	list($sql, $keys, $vals) = legacy_postparse($prizearray);
 	if ($prizeid > 0) {
 		$sql = "UPDATE " . db_prefix("parkprizes") . " SET $sql WHERE prizeid='$prizeid'";
 	}else{

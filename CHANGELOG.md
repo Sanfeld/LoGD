@@ -4,6 +4,16 @@ Each version here is published as a GitHub release when `VERSION` changes on
 `master`. The server's LoGD Updater installs it from the game's
 **Superuser Grotto → Game updates** page.
 
+## 2026.12.14
+
+- **Fixed: saving in the old editors.** Saving a drink in the **Drinks
+  Editor** failed with "Application Error ... SQL syntax ... near 'WHERE
+  drinkid='1''". The same bug hit the editors of five other converted
+  modules: the gift shop, park prizes, mystical shop buffs, party supplies
+  and the dwellings editor. They used the old game's `postparse()`, which
+  NB-Core changed. They now use `legacy_postparse()` in the compatibility
+  library, which works the old way and escapes what is saved.
+
 ## 2026.12.13
 
 - **A maintenance page during updates.** While the game updates, players now

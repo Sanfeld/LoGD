@@ -976,7 +976,7 @@ function partysupplies_editor(){
         }
         if($subop=="save"){
                 $supplyid = httppost("supplyid");
-                list($sql, $keys, $vals) = postparse($supplyarray);
+                list($sql, $keys, $vals) = legacy_postparse($supplyarray);
                 if ($supplyid > 0) {
                         $sql = "UPDATE " . db_prefix("partysupplies") . " SET $sql WHERE supplyid='$supplyid'";
                 } else {

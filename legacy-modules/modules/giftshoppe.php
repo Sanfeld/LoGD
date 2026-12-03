@@ -472,7 +472,7 @@ function giftshoppe_editor(){
 	}
 	if($subop=="save"){
 		$giftid = httppost("giftid");
-		list($sql, $keys, $vals) = postparse($giftarray);
+		list($sql, $keys, $vals) = legacy_postparse($giftarray);
 		if ($giftid > 0) {
 			$sql = "UPDATE " . db_prefix("giftlist") . " SET $sql WHERE giftid='$giftid'";
 		} else {

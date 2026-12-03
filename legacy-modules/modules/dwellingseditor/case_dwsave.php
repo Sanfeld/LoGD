@@ -2,7 +2,7 @@
 	$storedinfo = array();
 		$dwell = httppost('dwell');
 		$dwid = httpget('dwid');
-        list($sql, $keys, $vals) = postparse(false, $dwell);
+        list($sql, $keys, $vals) = legacy_postparse(false, $dwell);
         if ($dwid>""){
             $sql="UPDATE " . db_prefix("dwellings") .
                 " SET $sql WHERE dwid=$dwid";
