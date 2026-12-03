@@ -4,6 +4,11 @@ Each version here is published as a GitHub release when `VERSION` changes on
 `master`. The server's LoGD Updater installs it from the game's
 **Superuser Grotto → Game updates** page.
 
+## 2026.12.23
+
+- **Login box: the emblem sits inside the box.** It stuck out over the top
+  edge and could cover the end of the text above the login form.
+
 ## 2026.12.22
 
 - **The Navigation section always comes first.** The alphabetical sorting of the Grotto menus also sorted the "Navigation" section (Return to the Grotto, back to the village) in among the categories, under N. It now always stays at the top, on every page and with any menu sorting.
