@@ -1650,3 +1650,30 @@ a.thot {
     border: 1px solid rgba(var(--nd-accent-rgb), 0.5);
     box-shadow: none;
 }
+
+/* Stay signed in (staysignedin module): the "Continue as" card on the
+   login page and the box in the login form. */
+.nd-main .staysignedin-card {
+    max-width: 420px;
+    margin: 0 auto 1rem;
+    padding: 16px;
+    border: 1px solid rgba(var(--nd-accent-rgb), 0.45);
+    border-radius: 16px;
+    background: rgba(var(--nd-accent-rgb), 0.08);
+    text-align: center;
+}
+.nd-main .staysignedin-hello { color: var(--nd-emerald-hi); font-weight: 600; margin-bottom: 10px; }
+.nd-main .staysignedin-card form { margin: 0; }
+.nd-main .staysignedin-card input[type="submit"] { width: 100%; min-height: 52px; font-size: 1.1rem; }
+.nd-main .staysignedin-card.is-auto input[type="submit"] { opacity: 0.7; }
+.nd-main .staysignedin-other { display: inline-block; margin-top: 10px; font-size: 0.9rem; color: var(--nd-text-dim); }
+.nd-main .staysignedin-box { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 8px 0; cursor: pointer; }
+.nd-main .staysignedin-box input { width: 20px; height: 20px; }
+.nd-main .staysignedin-list { display: grid; gap: 10px; margin-bottom: 14px; }
+.nd-main .staysignedin-device {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 10px 14px; border: 1px solid var(--nd-glass-border); border-radius: 12px;
+}
+.nd-main .staysignedin-device form { margin: 0; }
+.nd-main .staysignedin-device input[type="submit"] { white-space: nowrap; }
+.nd-main .staysignedin-this { font-size: 0.75rem; padding: 1px 6px; border-radius: 6px; background: rgba(var(--nd-accent-rgb), 0.2); color: var(--nd-emerald-hi); }

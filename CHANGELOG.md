@@ -4,6 +4,24 @@ Each version here is published as a GitHub release when `VERSION` changes on
 `master`. The server's LoGD Updater installs it from the game's
 **Superuser Grotto → Game updates** page.
 
+## 2026.12.12
+
+- **Stay signed in.** A new module, **Stay signed in** (Manage Modules →
+  Administrative). Players no longer have to type their name and password in
+  the phone app every time.
+  - The login form gets a **Stay signed in on this device** box, ticked by
+    itself in the installed app.
+  - Next time, the login page shows **Continue as …**: one tap. When the app
+    is opened, it continues by itself (except straight after quitting).
+  - Characters still go to sleep in the fields when they quit or time out, so
+    they can still be attacked. Only the typing is skipped.
+  - Each device gets a random token, replaced on every use and expiring after
+    60 days without use (a setting). An old copy of it no longer works.
+  - **Preferences → Signed-in devices** lists the remembered devices, to
+    forget one or all. "Not you? Forget this device" is on the login page.
+  - Settings: how many days, whether staff accounts may use it, and whether
+    the app continues by itself.
+
 ## 2026.12.11
 
 - **Game updates are one tap away.** The Superuser Grotto shows a Game updates
