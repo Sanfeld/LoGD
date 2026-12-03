@@ -4,6 +4,14 @@ Each version here is published as a GitHub release when `VERSION` changes on
 `master`. The server's LoGD Updater installs it from the game's
 **Superuser Grotto → Game updates** page.
 
+## 2026.12.15
+
+- **Cedrik's drinks are easy to find.** On a phone the drinks were folded
+  away in a closed "Drinks" section of the Travel menu, while the bottom bar
+  only offered "Bribe", so they looked missing. The bar page now shows them as
+  buttons under Cedrik's greeting ("On tap: Ale · 60 gold ..."), on phones
+  and computers. They are still in the menu as well.
+
 ## 2026.12.14
 
 - **Fixed: saving in the old editors.** Saving a drink in the **Drinks

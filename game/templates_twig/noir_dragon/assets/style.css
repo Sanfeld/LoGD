@@ -1677,3 +1677,13 @@ a.thot {
 .nd-main .staysignedin-device form { margin: 0; }
 .nd-main .staysignedin-device input[type="submit"] { white-space: nowrap; }
 .nd-main .staysignedin-this { font-size: 0.75rem; padding: 1px 6px; border-radius: 6px; background: rgba(var(--nd-accent-rgb), 0.2); color: var(--nd-emerald-hi); }
+
+/* Cedrik's drinks as buttons on the bar page (drinks module). */
+.nd-main .drinks-menu { margin: 1rem 0 0.5rem; }
+.nd-main .drinks-menu-title { font-weight: 600; color: var(--nd-emerald-hi); margin-bottom: 8px; }
+.nd-main .drinks-menu-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.nd-main .drinks-menu-drink { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+.nd-main .drinks-menu-price { opacity: 0.75; font-weight: 500; }
+@media (max-width: 767.98px) {
+    .nd-main .drinks-menu-drink { flex: 1 1 100%; justify-content: space-between; }
+}
