@@ -4,6 +4,14 @@ Each version here is published as a GitHub release when `VERSION` changes on
 `master`. The server's LoGD Updater installs it from the game's
 **Superuser Grotto → Game updates** page.
 
+## 2026.12.25
+
+- **A link to The Dismantling of OKG.** New module **Link to The
+  Dismantling of OKG** (Manage Modules → General) shows a card on the login
+  page (with a short description of the game) and in the village (shorter),
+  with a button that opens okg.sanfeld.com in a new tab. The address, and
+  where the card shows, can be changed in the module's settings.
+
 ## 2026.12.24
 
 - **Fixed: a "DataTables warning" pop-up on Manage Modules** when a list was empty (for example after cleaning up, with no uninstalled modules left). An empty list now just says "No modules here."
