@@ -1699,3 +1699,33 @@ a.thot {
 .nd-main .creature-level small { font-size: 0.65rem; opacity: 0.7; color: var(--nd-text); }
 .nd-main .creature-level.is-current { background: rgba(var(--nd-accent-rgb), 0.85); color: var(--nd-on-accent, #04140c); border-color: transparent; }
 .nd-main .creature-level.is-current small { color: inherit; }
+
+/* The card that links to The Dismantling of OKG (module okglink). */
+.okglink-card {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    margin: 1rem 0;
+    padding: 14px 16px;
+    border: 1px solid rgba(255, 204, 0, 0.55);
+    border-left: 6px solid #ffcc00;
+    border-radius: var(--nd-radius-sm, 10px);
+    background: rgba(255, 204, 0, 0.07);
+    text-align: left;
+}
+.okglink-card__icon { flex: 0 0 44px; width: 44px; height: 44px; }
+.okglink-card__text { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.okglink-card__title { color: #ffcc00; font-size: 1.05rem; }
+.okglink-card__body { color: var(--nd-text, #dfe7e2); line-height: 1.45; }
+.okglink-card__go {
+    align-self: flex-start;
+    margin-top: 2px;
+    padding: 8px 14px;
+    border-radius: 6px;
+    background: #ffcc00;
+    color: #111 !important;
+    font-weight: 700;
+    text-decoration: none;
+}
+.okglink-card__go:hover { background: #ffe066; }
+.okglink-card__note { color: var(--nd-text-dim, #9aa7a1); font-size: 0.85rem; }
