@@ -4,6 +4,10 @@ Each version here is published as a GitHub release when `VERSION` changes on
 `master`. The server's LoGD Updater installs it from the game's
 **Superuser Grotto → Game updates** page.
 
+## 2026.12.29
+
+- **Fixed: logging in when a new day had started ended on a "your navs are corrupted" page** (and a dead character could not get out of the shades). The login saved the account through a copy the database layer had already let go of, so the save was silently lost. Logging in now goes straight to the New Day, which brings a dead character back as before.
+
 ## 2026.12.28
 
 - **A faster server.** On its next run the updater applies these once (players see a few seconds' pause while the game restarts):
