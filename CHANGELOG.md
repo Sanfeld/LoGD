@@ -4,6 +4,10 @@ Each version here is published as a GitHub release when `VERSION` changes on
 `master`. The server's LoGD Updater installs it from the game's
 **Superuser Grotto → Game updates** page.
 
+## 2026.12.31
+
+- **New module: Revenge** (install it under Manage Modules, category PVP). Killed in your sleep? For 48 hours you get a **Revenge on …** link in the village: one fight against your killer wherever they sleep and whatever their level, with their defence 15% down. Win and you get extra experience (20 per level of the killer) and the news says you took revenge; either way the chance is used up, and a revenge kill gives no revenge back. It uses one of the day's player fights, and the killer must not be online. All of it can be changed under the module's settings.
+
 ## 2026.12.30
 
 - **Fixed: "your navs are corrupted" when logging in after quitting to the fields and being killed there.** Since 2026.12.29 the login emptied the stored links, so the trip to the village (and on to the Shades) was refused. The stored links are kept again.
